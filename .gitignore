@@ -1,0 +1,9 @@
+.idea/
+application/vendor/
+environment/logs/*
+!environment/logs/.empty
+application/.env
+.env
+/application/logs/*
+!/application/logs/.empty
+docker-compose.yml
