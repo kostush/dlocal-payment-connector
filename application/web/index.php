@@ -1,0 +1,43 @@
+<?php
+
+use Symfony\Component\HttpFoundation\Response;
+
+require_once '../bootstrap.php';
+
+$routes = [
+    'polling' => ['script' => 'polling.php', 'type' => 'application/json'],
+    'checkout' => ['script' => 'checkout.php', 'type' => 'application/json'],
+    'ipn' => ['script' => 'ipn.php', 'type' => 'application/json'],
+];
+
+$requestUrl = \trim($_REQUEST['_url'], '/');
+$_SERVER['REQUEST_URI'] = '/'.$requestUrl;
+$path = \explode('/', $requestUrl);
+$url = \array_pop($path);
+
+$request = request();
+$requestContext = [
+    'headers' => $request->headers->all(),
+    'request' => $request->request->all(),
+    'query' => $request->query->all(),
+];
+
+if (isset($routes[$url])) {
+    $currentRoute = $routes[$url]['script'];
+    writeLog($requestContext);
+
+    $response = include_once $currentRoute;
+
+    if ($response instanceof Response) {
+        $response->send();
+        exit;
+    }
+
+    return;
+}
+
+$requestContext['message'] = "Page {$url} not found";
+writeLog($requestContext);
+$response = errorResponse("Page {$url} not found", 404, [], Response::HTTP_NOT_FOUND);
+$response->send();
+exit;

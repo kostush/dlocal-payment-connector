@@ -1,0 +1,275 @@
+<?php
+
+namespace Lib\Dlocal;
+
+use Lib\ErrorCodes;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\RequestOptions;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Class DlocalClient
+ * @package Dlocal
+ */
+class DlocalClient
+{
+    private const PM_MAP = [
+        'dlocal_cards_local_argentina'                 => 'CARD',
+        'dlocal_cash_pago_facil_argentina'             => 'PF',
+        'dlocal_cash_rapi_pago_argentina'              => 'RP',
+        'dlocal_bank_transfer_santander_rio_argentina' => 'SI',
+        'dlocal_bank_transfer_cencosud_argentina'      => 'CS',
+        'dlocal_bank_transfer_itau_chile'              => 'I',
+        'dlocal_bank_transfer_banco_do_brasil_chile'   => 'BB',
+        'dlocal_cards_local_chile'                     => 'CARD',
+        'dlocal_bank_transfer_bradesco_chile'          => 'B',
+        'dlocal_bank_transfer_caixa_chile'             => 'CA',
+        'dlocal_bank_transfer_santander_chile'         => 'SB',
+        'dlocal_cash_boleto_chile'                     => 'BL',
+        'dlocal_bank_transfer_jcb_chile'               => 'JC',
+        'dlocal_bank_transfer_epaylinks_china'         => 'EE',
+        'dlocal_cards_local_colombia'                  => 'CARD',
+        'dlocal_cash_efecty_colombia'                  => 'EY',
+        'dlocal_bank_transfer_davivienda_colombia'     => 'DA',
+        'dlocal_bank_transfer_bancolombia_colombia'    => 'BN',
+        'dlocal_bank_transfer_pse_colombia'            => 'PC',
+        'dlocal_cash_baloto_colombia'                  => 'BU',
+        'dlocal_cards_local_india'                     => 'CARD',
+        'dlocal_bank_transfer_upi_india'               => 'UI',
+        'dlocal_bank_transfer_net_banking_india_india' => 'NB',
+        'dlocal_bank_transfer_rupay_india'             => 'RU',
+        'dlocal_cash_oxxo_mexico'                      => 'OX',
+        'dlocal_cards_local_mexico'                    => 'CARD',
+        'dlocal_bank_transfer_bancomer_mexico'         => 'BV',
+        'dlocal_bank_transfer_santander_mexico'        => 'SM',
+        'dlocal_cash_spei_mexico'                      => 'SE',
+        'dlocal_cards_local_morocco'                   => 'CARD',
+        'dlocal_bank_transfer_amanpay_morocco'         => 'AM',
+        'dlocal_cards_local_peru'                      => 'CARD',
+        'dlocal_bank_transfer_interbank_peru'          => 'IB',
+        'dlocal_bank_transfer_bbva_peru'               => 'BP',
+        'dlocal_cash_pagoefectivo_peru'                => 'EF',
+        'dlocal_cards_local_turkey'                    => 'CARD',
+        'dlocal_cards_local_uruguay'                   => 'CARD',
+        'dlocal_cash_red_pagos_uruguay'                => 'RE',
+        'dlocal_cash_abitab_uruguay'                   => 'AI'
+    ];
+
+    /**
+     * @var \GuzzleHttp\ClientInterface
+     */
+    private $client;
+
+    /**
+     * @var string
+     */
+    private $apiLogin;
+
+    /**
+     * @var string
+     */
+    private $apiTransKey;
+
+    /**
+     * @var string
+     */
+    private $apiSecretKey;
+
+    /**
+     * @var array
+     */
+    private $lastRequest;
+
+    /**
+     * @param string $uri
+     * @param string $apiLogin
+     * @param string $apiTransKey
+     * @param string $apiSecretKey
+     */
+    public function __construct(
+        string $uri,
+        string $apiLogin,
+        string $apiTransKey,
+        string $apiSecretKey
+    )
+    {
+        $this->client = new Client(['base_uri' => $uri]);
+        $this->apiLogin = $apiLogin;
+        $this->apiTransKey = $apiTransKey;
+        $this->apiSecretKey = $apiSecretKey;
+    }
+
+    /**
+     * @return array
+     */
+    public function getLastRequest(): array
+    {
+        return $this->lastRequest ?? [];
+    }
+
+    /**
+     * @param array $lastRequest
+     */
+    public function setLastRequest(array $lastRequest): void
+    {
+        $this->lastRequest = $lastRequest;
+    }
+
+    /**
+     * @param string $txid
+     * @param array $order
+     * @param array $customer
+     * @param array $card
+     * @param array $paymentMethod
+     *
+     * @return array
+     *
+     * @throws \Lib\Dlocal\DlocalClientException
+     */
+    public function createInvoice(
+        string $txid,
+        array $order,
+        array $customer,
+        array $card,
+        array $paymentMethod
+    ): array
+    {
+        $requestData = [
+            'amount'              => $order['amount'],
+            'currency'            => $order['currency'],
+            'country'             => $customer['country'] ?? $paymentMethod['countries'][0],
+            'order_id'            => $txid,
+            'notification_url'    => \getenv('NOTIFICATION_UR'),
+            'callback_url'        => \getenv('NOTIFICATION_UR'),
+            'payer'               => [
+                'name'     => $customer['name'] ?? '',
+                'email'    => $customer['email'] ?? '',
+                'document' => $customer['document'] ?? '',
+            ],
+            'description'         => 'PayOp #' . $txid,
+            'payment_method_flow' => $card ? 'DIRECT' : 'REDIRECT',
+            'payment_method_id'   => static::PM_MAP[$paymentMethod['name']] ?? '',
+        ];
+
+        if ($card) {
+            $expirationDate = explode('/', $card['expirationDate']);
+            $requestData['card'] = [
+                'holder_name'      => $card['holderName'],
+                'number'           => $card['pan'],
+                'cvv'              => $card['cvv'],
+                'expiration_month' => (int)$expirationDate[0],
+                'expiration_year'  => (int)$expirationDate[1],
+            ];
+        }
+
+        writeLog($requestData, 'invoice_request');
+
+        return $this->sendRequest($card ? 'secure_payments' : 'payments', $requestData);
+    }
+
+    /**
+     * @param string $invoiceId
+     *
+     * @return array
+     *
+     * @throws \Lib\Dlocal\DlocalClientException
+     */
+    public function getInvoiceStatus(string $invoiceId): array
+    {
+        return $this->sendRequest('payments/' . $invoiceId);
+    }
+
+    /**
+     * @param string $path
+     * @param array $data
+     *
+     * @return array
+     *
+     * @throws \Lib\Dlocal\DlocalClientException
+     */
+    public function sendRequest(string $path, array $data = []): array
+    {
+        $logContext = ['payment_request' => $data];
+
+        $this->lastRequest = $data;
+
+        $dateTime = new \DateTime();
+        $dateTime = $dateTime->format('c');
+        $signature = hash_hmac(
+            'sha256',
+            $this->apiLogin . $dateTime . ($data ? json_encode($data) : ''),
+            $this->apiSecretKey
+        );
+
+        $headers = [
+            'X-Date'        => $dateTime,
+            'X-Login'       => $this->apiLogin,
+            'X-Trans-Key'   => $this->apiTransKey,
+            'X-Version'     => '2.1',
+            'User-Agent'    => 'PayOp',
+            'Authorization' => 'V2-HMAC-SHA256, Signature: ' . $signature
+        ];
+        try {
+            $response = $data
+                ? $this->client->post($path, [
+                    RequestOptions::HEADERS => $headers,
+                    RequestOptions::JSON    => $data,
+                ])
+                : $this->client->get($path, [
+                    RequestOptions::HEADERS => $headers,
+                ]);
+        } catch (RequestException $e) {
+            throw $this->handleRequestException($e, $logContext);
+        } catch (\Throwable $e) {
+            $logContext['trace'] = $e->getTrace();
+            throw new DlocalClientException(
+                'Internal error. Please contact support.',
+                ErrorCodes::CONNECTOR_INTERNAL_ERROR,
+                Response::HTTP_INTERNAL_SERVER_ERROR,
+                $logContext,
+                $e
+            );
+        }
+
+        $contents = $response->getBody()->getContents();
+        $response = [];
+        if ($contents) {
+            $response = \json_decode($contents, true);
+        }
+
+        return $response ?? [];
+    }
+
+    /**
+     * @param \GuzzleHttp\Exception\RequestException $requestException
+     * @param array $logContext
+     *
+     * @return \Lib\Dlocal\DlocalClientException
+     */
+    private function handleRequestException(RequestException $requestException, array $logContext): DlocalClientException
+    {
+        $response = $requestException->getResponse();
+        $message = 'Unable to create or process payment';
+        $code = ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST;
+        if ($response) {
+            $contents = $response->getBody()->getContents();
+            $logContext['response'] = $contents;
+            $contents = \json_decode($contents, true);
+            if (!empty($contents['code'])) {
+                $code = $contents['code'];
+            }
+            if (!empty($contents['message'])) {
+                $message = $contents['message'];
+            }
+        }
+
+        return new DlocalClientException(
+            $message,
+            $code,
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+            $logContext,
+            $requestException
+        );
+    }
+}

@@ -1,0 +1,73 @@
+<?php
+
+use GuzzleHttp\Exception\RequestException;
+use Lib\ErrorCodes;
+use Symfony\Component\HttpFoundation\Response;
+
+try {
+    $request = request();
+    $requestContext = [
+        'headers' => $request->headers->all(),
+        'request' => $request->request->all(),
+        'query'   => $request->query->all(),
+    ];
+
+    writeLog($requestContext, 'notification');
+
+    $signature = $request->headers->get(SIGNATURE);
+    if (empty($signature)) {
+        $msg = 'Notification signature missing';
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    $paramsSignature = getParametersContentSignature($signature);
+    if (empty($paramsSignature[SIGNATURE_ALG])) {
+        $msg = 'Missing required parameter ' . SIGNATURE_ALG;
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    if (empty($paramsSignature[SIGNATURE_DIGEST])) {
+        $msg = 'Missing required parameter ' . SIGNATURE_DIGEST;
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    $txid = $request->request->get('id');
+    if (!$txid) {
+        $msg = 'Missing invoice id';
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    $status = $stateMap[$request->request->get('status')] ?? null;
+    if (!$status) {
+        $msg = 'Invalid payment status';
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    $message = $request->request->get('status_detail');
+
+    // build request to engine
+    $engineRequest = [
+        'transactionIdentifier' => $txid,
+        'status'                => $status,
+        'message'               => $message,
+    ];
+
+    $context = ['request' => $engineRequest, 'response' => $response];
+    writeLog($context, 'notification_engine_response');
+
+    return bodyResponse([]);
+} catch (Exception $e) {
+    logger()->error($e->getMessage(), $requestContext);
+
+    return errorResponse($e->getMessage(), ErrorCodes::CONNECTOR_INTERNAL_ERROR);
+}

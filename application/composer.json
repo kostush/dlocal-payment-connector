@@ -1,0 +1,24 @@
+{
+    "name": "paydo/dlocal",
+    "type": "project",
+    "license": "proprietary",
+    "autoload": {
+        "files": [
+        ],
+        "psr-4": {
+            "Lib\\": "lib/"
+        }
+    },
+    "require": {
+        "php": "^7.3",
+        "ext-json": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "guzzlehttp/guzzle": "^6.3",
+        "symfony/http-foundation": "^4.3",
+        "monolog/monolog": "^1.24"
+    },
+    "require-dev": {
+        "roave/security-advisories": "dev-master"
+    }
+}
