@@ -138,7 +138,7 @@ class DlocalClient
         $requestData = [
             'amount'              => $order['amount'],
             'currency'            => $order['currency'],
-            'country'             => $customer['country'] ?? $paymentMethod['countries'][0],
+            'country'             => $paymentMethod['countries'][0],
             'order_id'            => $txid,
             'notification_url'    => \getenv('NOTIFICATION_UR'),
             'callback_url'        => \getenv('NOTIFICATION_UR'),
