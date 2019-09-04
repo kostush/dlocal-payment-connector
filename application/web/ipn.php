@@ -62,10 +62,43 @@ try {
         'message'               => $message,
     ];
 
-    $context = ['request' => $engineRequest, 'response' => $response];
-    writeLog($context, 'notification_engine_response');
+    try {
+        $response = \engineClient()->ipn($engineRequest);
+    } catch (RequestException $e) {
+        $response = [];
+        $message = $e->getMessage();
+        if ($e->hasResponse()) {
+            $response = \json_decode($e->getResponse()->getBody()->getContents(), true);
+            $message = $response['message'] ?? $e->getMessage();
+        }
+        $context = [
+            'request' => $engineRequest,
+            'response' => $response,
+            'error' => $e->getMessage(),
+        ];
 
-    return bodyResponse([]);
+        logger()->error($message, $context);
+        writeLog($context, 'ipn_engine_response_error');
+
+        $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        return $response->send();
+    } catch (\Throwable $e) {
+        $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
+        logger()->error($e->getMessage(), $context);
+        writeLog($context, 'ipn_engine_response_error');
+
+        $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+
+        return $response->send();
+    }
+
+    $context = ['request' => $engineRequest, 'response' => $response];
+    writeLog($context, 'ipn_engine_response');
+
+    $response = new Response('RECEIVED OK');
+
+    return $response->send();
 } catch (Exception $e) {
     logger()->error($e->getMessage(), $requestContext);
 
