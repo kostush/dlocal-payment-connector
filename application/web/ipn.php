@@ -37,7 +37,7 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
-    $txid = $request->request->get('id');
+    $txid = $request->request->get('order_id');
     if (!$txid) {
         $msg = 'Missing invoice id';
         logger()->error($msg, ['request' => $requestContext]);
