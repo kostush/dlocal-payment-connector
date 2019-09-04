@@ -66,6 +66,47 @@ try {
     if ($status === ConstantBag::STATUS_PENDING && $additionalData && !empty($additionalData['redirect_url'])) {
         $responseDto->setFormMethod(Request::METHOD_GET);
         $responseDto->setFormUrl($additionalData['redirect_url']);
+
+    } elseif (
+        $status === ConstantBag::STATUS_FAIL
+        || $status === ConstantBag::STATUS_SUCCESS
+    ) {
+        $engineRequest = [
+            'transactionIdentifier' => $txid,
+            'status'                => $status,
+        ];
+        try {
+            $response = \engineClient()->updateStatus($engineRequest);
+        } catch (RequestException $e) {
+            $response = [];
+            $message = $e->getMessage();
+            if ($e->hasResponse()) {
+                $response = \json_decode($e->getResponse()->getBody()->getContents(), true);
+                $message = $response['message'] ?? $e->getMessage();
+            }
+            $context = [
+                'request' => $engineRequest,
+                'response' => $response,
+                'error' => $e->getMessage(),
+            ];
+
+            logger()->error($message, $context);
+            writeLog($context, 'polling_engine_response_error');
+
+            $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+            return $response->send();
+        } catch (\Throwable $e) {
+            $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
+            logger()->error($e->getMessage(), $context);
+            writeLog($context, 'polling_engine_response_error');
+
+            $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+
+            return $response->send();
+        }
+        $context = ['request' => $engineRequest, 'response' => $response];
+        writeLog($context, 'polling_engine_response');
     }
     $responseDto->setStatus($status);
 

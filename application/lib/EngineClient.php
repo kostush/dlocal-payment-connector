@@ -40,7 +40,7 @@ class EngineClient
      * @throws \GuzzleHttp\Exception\RequestException
      * @throws \Throwable
      */
-    public function ipn(array $request) : array
+    public function updateStatus(array $request) : array
     {
         $response = $this->client->post('/v1/checkout/operate', [
             RequestOptions::JSON => $request
