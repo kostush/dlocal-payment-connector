@@ -152,6 +152,18 @@ class DlocalClient
             'payment_method_id'   => static::PM_MAP[$paymentMethod['name']] ?? '',
         ];
 
+        if (
+            !empty($customer['address_city'])
+            && !empty($customer['address_street'])
+            && !empty($customer['address_number'])
+        ) {
+            $requestData['payer']['address'] = [
+                'city'   => $customer['address_city'],
+                'street' => $customer['address_street'],
+                'number' => $customer['address_number'],
+            ];
+        }
+
         if ($card) {
             $expirationDate = explode('/', $card['expirationDate']);
             $requestData['card'] = [
