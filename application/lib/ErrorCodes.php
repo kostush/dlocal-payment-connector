@@ -24,7 +24,7 @@ final class ErrorCodes
     public static function postProcessErrorMessage(string $code, string $message): string
     {
         if (
-            $code === 5001
+            $code === '5001'
             && preg_match('/(\w+\.(\w+))$/', $message, $m)
         ) {
             $message = str_replace($m[1], ucwords($m[2]), $message);
