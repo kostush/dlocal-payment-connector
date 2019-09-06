@@ -2,6 +2,7 @@
 
 namespace Lib\Dlocal;
 
+use Lib\ErrorCodes;
 use Throwable;
 
 /**
@@ -24,6 +25,7 @@ class DlocalClientException extends \RuntimeException
         array $logContext = [],
         Throwable $previous = null
     ) {
+        $message = ErrorCodes::postProcessErrorMessage($errorCode, $message);
         parent::__construct($message, $previous ? $previous->getCode() : 0, $previous);
         $this->errorCode = $errorCode;
         $this->httpCode = $httpCode;
