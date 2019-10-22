@@ -116,7 +116,7 @@ function environment() : string
  */
 function getLoggingLevel() : int
 {
-    return environment() === 'dev' ? Logger::DEBUG : Logger::NOTICE;
+    return Logger::DEBUG;
 }
 
 /**
