@@ -64,20 +64,24 @@ function redirect($url, $permanent = false)
  * @param array $context
  * @param string|null $filename filename without extension
  */
-function writeLog(array $context, string $filename = null) : void
+function writeLog(array $context, string $filename = 'general') : void
 {
-    $filename = $filename ?? 'general';
-    $path = LOG_DIR.'/'.$filename.'_'.date('Y-m-d').'.log';
-    $prefix = '['.\date('Y-m-d H:i:s').'] ';
-    $message = \json_encode($context);
-    $message = "
+    if (environment() === 'dev') {
+        \logger()->info($filename, $context);
+
+    } else {
+        $path = LOG_DIR . '/' . $filename . '_' . date('Y-m-d') . '.log';
+        $prefix = '[' . \date('Y-m-d H:i:s') . '] ';
+        $message = \json_encode($context);
+        $message = "
  -----------------------------------------------------------------
 |
 | $prefix: $message   
 |
  -----------------------------------------------------------------
     ";
-    @\file_put_contents($path, $message, FILE_APPEND);
+        @\file_put_contents($path, $message, FILE_APPEND);
+    }
 }
 
 /**
@@ -134,7 +138,7 @@ function getLoggingLevel() : int
 function logger() : LoggerInterface
 {
     $handler = new StreamHandler('php://stdout', getLoggingLevel());
-    $logger = new Logger('qiwipay');
+    $logger = new Logger('dlocal');
     $logger->pushHandler($handler);
 
     return $logger;
