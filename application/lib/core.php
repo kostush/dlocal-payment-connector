@@ -66,7 +66,7 @@ function redirect($url, $permanent = false)
  */
 function writeLog(array $context, string $filename = 'general') : void
 {
-    if (environment() === 'dev') {
+    if (environment() === 'prod') {
         \logger()->info($filename, $context);
 
     } else {
