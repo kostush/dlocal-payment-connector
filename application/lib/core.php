@@ -64,10 +64,8 @@ function redirect($url, $permanent = false)
  * @param array $context
  * @param string|null $filename filename without extension
  */
-function writeLog(array $context, string $filename = null) : void
+function writeLog(array $context, string $filename = 'general') : void
 {
-    $filename = $filename ?? 'general';
-
     if (environment() === 'dev') {
         \logger()->info($filename, $context);
 
