@@ -166,8 +166,8 @@ class DlocalClient
             'currency'            => $order['currency'],
             'country'             => $paymentMethod['countries'][0],
             'order_id'            => $txid,
-            'notification_url'    => \getenv('NOTIFICATION_UR'),
-            'callback_url'        => \getenv('NOTIFICATION_UR'),
+            'notification_url'    => \getenv('NOTIFICATION_URL'),
+            'callback_url'        => \getenv('NOTIFICATION_URL'),
             'payer'               => [
                 'name'     => $customer['name'] ?? '',
                 'email'    => $customer['email'] ?? '',
