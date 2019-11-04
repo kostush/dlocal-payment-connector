@@ -69,4 +69,49 @@ class EngineClient
 
         return \json_decode($response->getBody()->getContents(), true);
     }
+
+    /**
+     * Reject refund.
+     *
+     * @param string $refundId
+     * @param string $txid
+     * @param array $extraData
+     *
+     * @return array
+     */
+    public function rejectRefund(string $refundId, string $txid, string $error, array $extraData) : array
+    {
+        $response = $this->client->post('/v1/webhooks/refunds/rejected', [
+            RequestOptions::JSON => [
+                'pid' => $refundId,
+                'srcTxId' => $txid,
+                'extraData' => $extraData,
+                'message' => $error,
+            ],
+        ]);
+
+        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Accept refund.
+     *
+     * @param string $refundId
+     * @param string $txid
+     * @param array $extraData
+     *
+     * @return array
+     */
+    public function acceptRefund(string $refundId, string $txid, array $extraData) : array
+    {
+        $response = $this->client->post('/v1/webhooks/refunds/accepted', [
+            RequestOptions::JSON => [
+                'pid' => $refundId,
+                'srcTxId' => $txid,
+                'extraData' => $extraData,
+            ],
+        ]);
+
+        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    }
 }

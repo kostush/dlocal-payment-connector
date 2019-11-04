@@ -2,6 +2,7 @@
 
 namespace Lib\Dlocal;
 
+use Lib\ConstantBag;
 use Lib\ErrorCodes;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
@@ -25,7 +26,7 @@ class DlocalClient
         'dlocal_cards_local_brazil'                                   => 'CARD',
         'dlocal_internet_banking_bradesco_brazil'                     => 'B',
         'dlocal_bank_transfer_caixa_brazil'                           => 'CA',
-        'dlocal_internet_banking_santander_brazil'                   => 'SB',
+        'dlocal_internet_banking_santander_brazil'                    => 'SB',
         'dlocal_cash_boleto_brazil'                                   => 'BL',
         'dlocal_bank_transfer_jcb_brazil'                             => 'JC',
         'dlocal_cards_local_chile'                                    => 'CARD',
@@ -129,7 +130,7 @@ class DlocalClient
     /**
      * @return array
      */
-    public function getLastRequest(): array
+    public function getLastRequest() : array
     {
         return $this->lastRequest ?? [];
     }
@@ -137,7 +138,7 @@ class DlocalClient
     /**
      * @param array $lastRequest
      */
-    public function setLastRequest(array $lastRequest): void
+    public function setLastRequest(array $lastRequest) : void
     {
         $this->lastRequest = $lastRequest;
     }
@@ -159,7 +160,7 @@ class DlocalClient
         array $customer,
         array $card,
         array $paymentMethod
-    ): array
+    ) : array
     {
         $requestData = [
             'amount'              => $order['amount'],
@@ -196,8 +197,8 @@ class DlocalClient
                 'holder_name'      => $card['holderName'],
                 'number'           => $card['pan'],
                 'cvv'              => $card['cvv'],
-                'expiration_month' => (int)$expirationDate[0],
-                'expiration_year'  => (int)$expirationDate[1],
+                'expiration_month' => (int) $expirationDate[0],
+                'expiration_year'  => (int) $expirationDate[1],
             ];
         }
 
@@ -213,7 +214,7 @@ class DlocalClient
      *
      * @throws \Lib\Dlocal\DlocalClientException
      */
-    public function getInvoiceStatus(string $invoiceId): array
+    public function getInvoiceStatus(string $invoiceId) : array
     {
         return $this->sendRequest('payments/' . $invoiceId);
     }
@@ -226,7 +227,7 @@ class DlocalClient
      *
      * @throws \Lib\Dlocal\DlocalClientException
      */
-    public function sendRequest(string $path, array $data = []): array
+    public function sendRequest(string $path, array $data = []) : array
     {
         $logContext = ['payment_request' => $data];
 
@@ -280,12 +281,82 @@ class DlocalClient
     }
 
     /**
+     * @param string $invoiceId
+     * @param float $amount
+     * @param string $currency
+     * @param string $refundId
+     *
+     * @return array
+     *
+     * @throws \Lib\Dlocal\DlocalClientException
+     */
+    public function createRefund(string $invoiceId, float $amount, string $currency, string $refundId) : array
+    {
+        $logContext = ['invoiceId' => $invoiceId, 'amount' => $amount, 'currency' => $currency];
+        $invoice = $this->getInvoiceStatus($invoiceId);
+        $logContext['invoice'] = $invoice;
+
+        $this->validateRefundInvoice($invoice, $amount, $currency, $logContext);
+
+        $requestData = [
+            'payment_id'       => $invoiceId,
+            'amount'           => $amount,
+            'currency'         => $currency,
+            'description'      => 'Refund #' . $refundId,
+            'notification_url' => \getenv('NOTIFICATION_URL'),
+        ];
+        writeLog($requestData, 'refund_request');
+
+        return $this->sendRequest('refunds', $requestData);
+    }
+
+    /**
+     * @param array $invoice
+     * @param int $amount
+     * @param string $currency
+     * @param array $logContext
+     *
+     * @return void
+     *
+     * @throws \Lib\Dlocal\DlocalClientException
+     */
+    private function validateRefundInvoice(array $invoice, int $amount, string $currency, array $logContext) : void
+    {
+        if ($invoice['status'] !== ConstantBag::DLOCAL_STATUS_PAID) {
+            throw new DlocalClientException(
+                'Unable create refund for unpaid invoice',
+                ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST,
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                $logContext
+            );
+        }
+
+        if ($invoice['amount'] < $amount) {
+            throw new DlocalClientException(
+                'Unable create refund for amount bigger than invoice amount',
+                ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST,
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                $logContext
+            );
+        }
+
+        if ($invoice['currency'] !== $currency) {
+            throw new RbkClientException(
+                'Unable create refund for currency different from invoice currency',
+                ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST,
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                $logContext
+            );
+        }
+    }
+
+    /**
      * @param \GuzzleHttp\Exception\RequestException $requestException
      * @param array $logContext
      *
      * @return \Lib\Dlocal\DlocalClientException
      */
-    private function handleRequestException(RequestException $requestException, array $logContext): DlocalClientException
+    private function handleRequestException(RequestException $requestException, array $logContext) : DlocalClientException
     {
         $response = $requestException->getResponse();
         $message = 'Unable to create or process payment';
