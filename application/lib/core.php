@@ -145,21 +145,6 @@ function logger() : LoggerInterface
 }
 
 /**
- * Get shop config
- *
- * @param string $riskLevel
- * @param string $currency
- *
- * @return array
- */
-function getShopConfig(string $riskLevel, string $currency) : array
-{
-    $shops = \json_decode(\file_get_contents(\getenv('SHOPS_FILE')), true);
-
-    return $shops[$riskLevel][$currency] ?? $shops['default'][$currency];
-}
-
-/**
  * @return \Lib\Dlocal\DlocalClient
  */
 function dlocalClient() : DlocalClient
@@ -190,14 +175,6 @@ const SIGNATURE_DIGEST = 'digest';
 const SIGNATURE_PATTERN = '|(\S+), Signature: (.*)|i';
 
 /**
- * Openssl verify
- */
-const OPENSSL_VERIFY_SIGNATURE_IS_CORRECT = 1;
-const OPENSSL_VERIFY_SIGNATURE_IS_INCORRECT = 0;
-const OPENSSL_VERIFY_ERROR = -1;
-const OPENSSL_SIGNATURE_ALG = OPENSSL_ALGO_SHA256;
-
-/**
  * Get parameters content signature
  *
  * @param string $contentSignature
@@ -212,27 +189,4 @@ function getParametersContentSignature(string $contentSignature) : array
     $params[SIGNATURE_DIGEST] = !empty($matches[2][0]) ? $matches[2][0] : '';
 
     return $params;
-}
-
-/**
- * Verification signature
- *
- * @param string $data
- * @param string $signature
- * @param string $publicKey
- *
- * @return bool
- */
-function isSignatureValid(string $data, string $signature, string $publicKey) : bool
-{
-    if (empty($data) || empty($signature) || empty($publicKey)) {
-        return false;
-    }
-    $publicKeyId = \openssl_get_publickey($publicKey);
-    if (empty($publicKeyId)) {
-        return false;
-    }
-    $verify = \openssl_verify($data, $signature, $publicKeyId, OPENSSL_SIGNATURE_ALG);
-
-    return ($verify == OPENSSL_VERIFY_SIGNATURE_IS_CORRECT);
 }
