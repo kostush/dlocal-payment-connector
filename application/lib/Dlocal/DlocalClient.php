@@ -254,11 +254,13 @@ class DlocalClient
      */
     public function getSignature(string $dateTime, $data) : string
     {
-        if (is_array($data)) {
-            $data = json_encode($data);
+        if (empty($data)) {
+            $data = '';
+        } elseif (is_array($data)) {
+            $data = \json_encode($data);
         }
 
-        return hash_hmac(
+        return \hash_hmac(
             'sha256',
             $this->apiLogin . $dateTime . $data,
             $this->apiSecretKey
