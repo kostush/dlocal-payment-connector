@@ -53,6 +53,22 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
+    $signature2 = \dlocalClient()->getSignature($request->headers->get('x-date'), $request->getContent());
+
+    if ($paramsSignature[SIGNATURE_DIGEST] !== $signature2) {
+        $msg = 'Invalid signature';
+        logger()->error(
+            $msg,
+            [
+                'request'    => $requestContext,
+                'signature'  => $paramsSignature[SIGNATURE_DIGEST],
+                'signature2' => $signature2
+            ]
+        );
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
     $message = $request->request->get('status_detail');
 
     // build request to engine
@@ -72,9 +88,9 @@ try {
             $message = $response['message'] ?? $e->getMessage();
         }
         $context = [
-            'request' => $engineRequest,
+            'request'  => $engineRequest,
             'response' => $response,
-            'error' => $e->getMessage(),
+            'error'    => $e->getMessage(),
         ];
 
         logger()->error($message, $context);

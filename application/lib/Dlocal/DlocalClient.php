@@ -247,6 +247,25 @@ class DlocalClient
     }
 
     /**
+     * @param string $dateTime
+     * @param $data
+     *
+     * @return string
+     */
+    public function getSignature(string $dateTime, $data) : string
+    {
+        if (is_array($data)) {
+            $data = json_encode($data);
+        }
+
+        return hash_hmac(
+            'sha256',
+            $this->apiLogin . $dateTime . $data,
+            $this->apiSecretKey
+        );
+    }
+
+    /**
      * @param string $path
      * @param array $data
      *
@@ -262,11 +281,7 @@ class DlocalClient
 
         $dateTime = new \DateTime();
         $dateTime = $dateTime->format('c');
-        $signature = hash_hmac(
-            'sha256',
-            $this->apiLogin . $dateTime . ($data ? json_encode($data) : ''),
-            $this->apiSecretKey
-        );
+        $signature = $this->getSignature($dateTime, $data);
 
         $headers = [
             'X-Date'        => $dateTime,
