@@ -49,7 +49,7 @@ try {
 
     $client = \dlocalClient();
     try {
-        $refundData = $client->createRefund($invoiceId, (float) $amount, $currency);
+        $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId);
         logger()->error(formatLogMessage('createRefund'), $refundData);
     } catch (DlocalClientException $e) {
         logger()->error(formatLogMessage($e->getMessage()), $e->getLogContext());
