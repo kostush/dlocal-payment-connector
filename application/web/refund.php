@@ -50,9 +50,12 @@ try {
     $client = \dlocalClient();
     try {
         $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId);
-        logger()->error(formatLogMessage('createRefund'), $refundData);
+        writeLog($refundData, 'create_refund');
     } catch (DlocalClientException $e) {
-        logger()->error(formatLogMessage($e->getMessage()), $e->getLogContext());
+        logger()->error(
+            $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
+            $e->getLogContext()
+        );
 
         return errorResponse(
             $e->getMessage(),
@@ -75,14 +78,14 @@ try {
         return errorResponse(
             $message,
             $errorCode,
-            ['refund' => $response->getLogContext()],
+            ['refund' => $refundData],
             Response::HTTP_UNPROCESSABLE_ENTITY
         );
     }
 
     $responseDto = new RefundResponseDto(
         $refundData['id'],
-        $response->getLogContext()
+        $refundData
     );
 
     logger()->info(formatLogMessage('Response'), $responseDto->toArray());
