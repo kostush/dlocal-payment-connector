@@ -65,15 +65,11 @@ try {
         );
     }
 
-    if ($refundData['error_code'] !== 100) {
+    if ($refundData['status_code'] !== 100) {
         $state = ConstantBag::STATUS_FAIL;
         // get errors
         $message = 'Refund failed.';
         $errorCode = ErrorCodes::CONNECTOR_INVALID_REQUEST;
-        if (!empty($refundData['error_code'])) {
-            $errorCode = ErrorCodes::getErrorCode($refundData['error_code']);
-            $message = ErrorCodes::getMessageByInternalErrorCode($errorCode, $refundData['error_code']);
-        }
 
         return errorResponse(
             $message,
