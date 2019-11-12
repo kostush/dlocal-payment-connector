@@ -8,12 +8,20 @@ $routes = [
     'polling' => ['script' => 'polling.php', 'type' => 'application/json'],
     'checkout' => ['script' => 'checkout.php', 'type' => 'application/json'],
     'ipn' => ['script' => 'ipn.php', 'type' => 'application/json'],
+    'refund' => ['script' => 'refund.php', 'type' => 'application/json'],
 ];
 
 $requestUrl = \trim($_REQUEST['_url'], '/');
 $_SERVER['REQUEST_URI'] = '/'.$requestUrl;
 $path = \explode('/', $requestUrl);
 $url = \array_pop($path);
+
+// Health Check
+if ($url === '') {
+    $r = new Response();
+    $r->send();
+    exit();
+}
 
 $request = request();
 $requestContext = [
