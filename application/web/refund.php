@@ -13,7 +13,7 @@ try {
         'request' => $request->request->all(),
         'query' => $request->query->all(),
     ];
-    logger()->info(formatLogMessage(''), ['requestContext' => $requestContext]);
+    writeLog($requestContext, 'refund');
 
     $invoiceId = $request->request->get('invoiceId');
     if (!$invoiceId) {
