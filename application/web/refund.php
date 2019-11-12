@@ -65,7 +65,7 @@ try {
         );
     }
 
-    if ($refundData['error_code'] !== 0) {
+    if ($refundData['error_code'] !== 100) {
         $state = ConstantBag::STATUS_FAIL;
         // get errors
         $message = 'Refund failed.';
