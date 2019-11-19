@@ -176,6 +176,7 @@ class DlocalClient
      * @param array $customer
      * @param array $card
      * @param array $paymentMethod
+     * @param string $resultUrl
      *
      * @return array
      *
@@ -186,7 +187,8 @@ class DlocalClient
         array $order,
         array $customer,
         array $card,
-        array $paymentMethod
+        array $paymentMethod,
+        string $resultUrl
     ) : array
     {
         $requestData = [
@@ -195,7 +197,7 @@ class DlocalClient
             'country'             => $paymentMethod['countries'][0],
             'order_id'            => $txid,
             'notification_url'    => \getenv('NOTIFICATION_URL'),
-            'callback_url'        => \getenv('NOTIFICATION_URL'),
+            'callback_url'        => $resultUrl,
             'payer'               => [
                 'name'     => $customer['name'] ?? '',
                 'email'    => $customer['email'] ?? '',
