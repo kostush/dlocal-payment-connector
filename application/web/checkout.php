@@ -42,6 +42,11 @@ try {
         return errorResponse('Passed invalid payment method data', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
+    $resultUrl = $request->request->get('resultUrl');
+    if (empty($resultUrl)) {
+        return errorResponse('Passed invalid resultUrl', ErrorCodes::CONNECTOR_INVALID_REQUEST);
+    }
+
     $client = \dlocalClient();
     try {
         $response = $client->createInvoice(
@@ -49,7 +54,8 @@ try {
             $order,
             $customer,
             $card,
-            $paymentMethod
+            $paymentMethod,
+            $resultUrl
         );
         writeLog(['txid' => $txid, 'response' => $response], 'checkout_invoice');
     } catch (DlocalClientException $e) {
