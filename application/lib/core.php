@@ -182,7 +182,6 @@ function dlocalClient(string $account = 'default') : DlocalClient
 {
     $accountConfig = getAccountConfig($account);
 
-    var_dump($accountConfig);
     return new DlocalClient(
         \getenv('API_BASE_URI'),
         $accountConfig['API_LOGIN'],
