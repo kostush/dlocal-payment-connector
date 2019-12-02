@@ -47,7 +47,9 @@ try {
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $client = \dlocalClient();
+    $account = $request->request->get('cashRegisterType', 'default');
+    $client = \dlocalClient($account);
+
     try {
         $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId);
         writeLog($refundData, 'create_refund');

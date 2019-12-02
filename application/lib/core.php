@@ -99,6 +99,35 @@ function request() : Request
 }
 
 /**
+ * Get accounts
+ *
+ * @return array
+ */
+function getAccounts() : array
+{
+    return \json_decode(
+        \file_get_contents(__DIR__ .'/../storage/accounts.' . environment() . '.json'),
+        true,
+        512,
+        JSON_THROW_ON_ERROR
+    );
+}
+
+/**
+ * Get account config
+ *
+ * @param string $account
+ *
+ * @return array
+ */
+function getAccountConfig(string $account) : array
+{
+    $accounts = getAccounts();
+
+    return $accounts[$account] ?? $accounts['default'];
+}
+
+/**
  * Get environment
  *
  * @return string
@@ -145,15 +174,20 @@ function logger() : LoggerInterface
 }
 
 /**
+ * @param string $account
+ *
  * @return \Lib\Dlocal\DlocalClient
  */
-function dlocalClient() : DlocalClient
+function dlocalClient(string $account = 'default') : DlocalClient
 {
+    $accountConfig = getAccountConfig($account);
+
+    var_dump($accountConfig);
     return new DlocalClient(
         \getenv('API_BASE_URI'),
-        \getenv('API_LOGIN'),
-        \getenv('API_TRANS_KEY'),
-        \getenv('API_SECRET_KEY')
+        $accountConfig['API_LOGIN'],
+        $accountConfig['API_TRANS_KEY'],
+        $accountConfig['API_SECRET_KEY']
     );
 }
 
