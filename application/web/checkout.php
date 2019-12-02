@@ -78,7 +78,7 @@ try {
     $status = $stateMap[\strtoupper($response['status'])] ?? ConstantBag::STATUS_PENDING;
     if ($status === ConstantBag::STATUS_FAIL || empty($response['id'])) {
         $code = $response['status_code'] ?? $response['status_code'] ?? ErrorCodes::SERVER_ERROR;
-        $msg = ErrorCodes::getMessageByErrorCode($code, $response['status_detail'] ?? 'Invalid response');
+        $msg = ErrorCodes::postProcessErrorMessage($code, $response['status_detail'] ?? 'Invalid response');
 
         logger()->error($msg, ['response' => $response]);
 
