@@ -41,7 +41,9 @@ try {
         return bodyResponse($responseDto->toArray());
     }
 
-    $client = \dlocalClient();
+    $account = $request->request->get('cashRegisterType', 'default');
+    $client = \dlocalClient($account);
+
     try {
         $dlocalResponse = $client->getInvoiceStatus($invoiceId);
     } catch (DlocalClientException $e) {

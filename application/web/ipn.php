@@ -53,9 +53,16 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
-    $signature2 = \dlocalClient()->getSignature($request->headers->get('x-date'), $request->getContent());
-
-    if ($paramsSignature[SIGNATURE_DIGEST] !== $signature2) {
+    $signatureChecked = false;
+    $accounts = getAccounts();
+    foreach ($accounts as $account => $accountConfig) {
+        $signature2 = \dlocalClient($account)->getSignature($request->headers->get('x-date'), $request->getContent());
+        if ($paramsSignature[SIGNATURE_DIGEST] === $signature2) {
+            $signatureChecked = true;
+            break;
+        }
+    }
+    if (!$signatureChecked) {
         $msg = 'Invalid signature';
         logger()->error(
             $msg,
