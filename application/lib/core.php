@@ -175,12 +175,18 @@ function logger() : LoggerInterface
 
 /**
  * @param string $account
+ * @param $accountConfig
  *
  * @return \Lib\Dlocal\DlocalClient
  */
-function dlocalClient(string $account = 'default') : DlocalClient
+function dlocalClient(string $account = 'default', $accountConfig = null) : DlocalClient
 {
-    $accountConfig = getAccountConfig($account);
+    if (
+        empty($accountConfig)
+        || !is_array($accountConfig)
+    ) {
+        $accountConfig = getAccountConfig($account);
+    }
 
     return new DlocalClient(
         \getenv('API_BASE_URI'),
