@@ -179,7 +179,7 @@ function logger() : LoggerInterface
  *
  * @return \Lib\Dlocal\DlocalClient
  */
-function dlocalClient(string $account = 'default', $accountConfig) : DlocalClient
+function dlocalClient(string $account = 'default', $accountConfig = null) : DlocalClient
 {
     if (
         empty($accountConfig)
