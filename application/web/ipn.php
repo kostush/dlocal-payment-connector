@@ -39,7 +39,15 @@ try {
 
     $txid = $request->request->get('order_id');
     if (!$txid) {
-        $msg = 'Missing invoice id';
+        $msg = 'Missing txid';
+        logger()->error($msg, ['request' => $requestContext]);
+
+        return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
+    }
+
+    $invoiceId = $request->request->get('id');
+    if (!$txid) {
+        $msg = 'Missing invoiceid';
         logger()->error($msg, ['request' => $requestContext]);
 
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
@@ -53,15 +61,64 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
+    try {
+        $response = \engineClient()->getTransactionInfoByPid($invoiceId);
+        $payInfoData = $response['data'];
+
+        logger()->debug(formatLogMessage('Engine: getTransactionInfoByPid'), [
+            'pid'            => $invoiceId,
+            'txid'           => $payInfoData['identifier'],
+            'response'       => $response,
+            'requestContext' => $requestContext,
+        ]);
+    } catch (RequestException $e) {
+        $response = [];
+        $message = $e->getMessage();
+        if ($e->hasResponse()) {
+            $response = \json_decode($e->getResponse()->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+            $message = $response['message'] ?? $e->getMessage();
+        }
+        $context = [
+            'pid'            => $invoiceId,
+            'response'       => $response,
+            'error'          => $e->getMessage(),
+            'requestContext' => $requestContext,
+        ];
+        logger()->error(formatLogMessage("Engine: getTransactionInfoByPid ERROR: {$message}"), $context);
+
+        $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        return $response->send();
+    } catch (\Throwable $e) {
+        $context = [
+            'pid'            => $invoiceId,
+            'error'          => $e->getMessage(),
+            'requestContext' => $requestContext,
+        ];
+        logger()->error(formatLogMessage("Engine: getTransactionInfoByPid ERROR: {$e->getMessage()}"), $context);
+
+        $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+
+        return $response->send();
+    }
+
     $signatureChecked = false;
-    $accounts = getAccounts();
-    foreach ($accounts as $account => $accountConfig) {
-        $signature2 = \dlocalClient($account)->getSignature($request->headers->get('x-date'), $request->getContent());
-        if ($paramsSignature[SIGNATURE_DIGEST] === $signature2) {
-            $signatureChecked = true;
-            break;
+    if (!empty($payInfoData['shopConfig'])) {
+        $signature2 = \dlocalClient($payInfoData['cashRegisterType'], $payInfoData['shopConfig'])
+            ->getSignature($request->headers->get('x-date'), $request->getContent());
+        $signatureChecked = $paramsSignature[SIGNATURE_DIGEST] === $signature2;
+
+    } else {
+        $accounts = getAccounts();
+        foreach ($accounts as $account => $accountConfig) {
+            $signature2 = \dlocalClient($account)->getSignature($request->headers->get('x-date'), $request->getContent());
+            if ($paramsSignature[SIGNATURE_DIGEST] === $signature2) {
+                $signatureChecked = true;
+                break;
+            }
         }
     }
+
     if (!$signatureChecked) {
         $msg = 'Invalid signature';
         logger()->error(
@@ -126,4 +183,14 @@ try {
     logger()->error($e->getMessage(), $requestContext);
 
     return errorResponse($e->getMessage(), ErrorCodes::CONNECTOR_INTERNAL_ERROR);
+}
+
+/**
+ * @param string $msg
+ *
+ * @return string
+ */
+function formatLogMessage(string $msg) : string
+{
+    return "[IPN] {$msg}";
 }

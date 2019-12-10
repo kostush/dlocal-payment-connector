@@ -48,7 +48,7 @@ try {
     }
 
     $account = $request->request->get('cashRegisterType', 'default');
-    $client = \dlocalClient($account);
+    $client = \dlocalClient($account, $request->request->get('shopConfig'));
 
     try {
         $response = $client->createInvoice(

@@ -114,4 +114,20 @@ class EngineClient
 
         return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
+
+    /**
+     * @param string $pid
+     *
+     * @return array
+     *
+     * @throws \GuzzleHttp\Exception\RequestException
+     * @throws \Throwable
+     */
+    public function getTransactionInfoByPid(string $pid) : array
+    {
+        $response = $this->client->get("/v1/transactions/{$pid}/payment-info");
+
+        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    }
+
 }
