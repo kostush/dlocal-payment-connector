@@ -114,20 +114,6 @@ function getAccounts() : array
 }
 
 /**
- * Get account config
- *
- * @param string $account
- *
- * @return array
- */
-function getAccountConfig(string $account) : array
-{
-    $accounts = getAccounts();
-
-    return $accounts[$account] ?? $accounts['default'];
-}
-
-/**
  * Get environment
  *
  * @return string
@@ -161,8 +147,7 @@ function getLoggingLevel() : int
  *                  'test' => 'test tag for user',
  *              ],
  *          ]);
- * @return \Psr\Log\LoggerInterface
- * @throws \Exception
+ * @return LoggerInterface
  */
 function logger() : LoggerInterface
 {
@@ -177,17 +162,10 @@ function logger() : LoggerInterface
  * @param string $account
  * @param $accountConfig
  *
- * @return \Lib\Dlocal\DlocalClient
+ * @return DlocalClient
  */
-function dlocalClient(string $account = 'default', $accountConfig = null) : DlocalClient
+function dlocalClient($accountConfig) : DlocalClient
 {
-    if (
-        empty($accountConfig)
-        || !is_array($accountConfig)
-    ) {
-        $accountConfig = getAccountConfig($account);
-    }
-
     return new DlocalClient(
         \getenv('API_BASE_URI'),
         $accountConfig['API_LOGIN'],
@@ -197,7 +175,7 @@ function dlocalClient(string $account = 'default', $accountConfig = null) : Dloc
 }
 
 /**
- * @return \Lib\EngineClient
+ * @return EngineClient
  */
 function engineClient() : EngineClient
 {

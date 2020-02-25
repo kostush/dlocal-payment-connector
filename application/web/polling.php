@@ -1,6 +1,5 @@
 <?php
 
-use GuzzleHttp\Psr7\Uri;
 use Lib\ConstantBag;
 use Lib\ErrorCodes;
 use Lib\PollingResponseDto;
@@ -41,8 +40,16 @@ try {
         return bodyResponse($responseDto->toArray());
     }
 
-    $account = $request->request->get('cashRegisterType', 'default');
-    $client = \dlocalClient($account, $request->request->get('shopConfig'));
+    $shopConfig = $request->request->get('shopConfig');
+    if (empty($shopConfig['API_LOGIN'])) {
+        $msg = 'Passed invalid shopConfig';
+        $responseDto->setMessage($msg);
+        logger()->error($msg, $requestContext);
+
+        return bodyResponse($responseDto->toArray());
+    }
+
+    $client = \dlocalClient($shopConfig);
 
     try {
         $dlocalResponse = $client->getInvoiceStatus($invoiceId);
