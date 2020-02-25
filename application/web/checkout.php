@@ -47,8 +47,15 @@ try {
         return errorResponse('Passed invalid resultUrl', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $account = $request->request->get('cashRegisterType', 'default');
-    $client = \dlocalClient($account, $request->request->get('shopConfig'));
+    $shopConfig = $request->request->get('shopConfig');
+    if (empty($shopConfig['API_LOGIN'])) {
+        $msg = 'Passed invalid shopConfig';
+        logger()->error($msg, $requestContext);
+
+        return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
+    }
+
+    $client = \dlocalClient($shopConfig);
 
     try {
         $response = $client->createInvoice(

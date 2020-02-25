@@ -102,22 +102,17 @@ try {
         return $response->send();
     }
 
-    $signatureChecked = false;
-    if (!empty($payInfoData['shopConfig'])) {
-        $signature2 = \dlocalClient($payInfoData['cashRegisterType'], $payInfoData['shopConfig'])
-            ->getSignature($request->headers->get('x-date'), $request->getContent());
-        $signatureChecked = $paramsSignature[SIGNATURE_DIGEST] === $signature2;
+    if (empty($payInfoData['shopConfig'])) {
+        $msg = 'Unable find shop config for transaction';
+        logger()->error(formatLogMessage($msg), $requestContext);
+        $response = new Response($msg, Response::HTTP_SERVICE_UNAVAILABLE);
 
-    } else {
-        $accounts = getAccounts();
-        foreach ($accounts as $account => $accountConfig) {
-            $signature2 = \dlocalClient($account)->getSignature($request->headers->get('x-date'), $request->getContent());
-            if ($paramsSignature[SIGNATURE_DIGEST] === $signature2) {
-                $signatureChecked = true;
-                break;
-            }
-        }
+        return $response->send();
     }
+
+    $signature2 = \dlocalClient($payInfoData['shopConfig'])
+        ->getSignature($request->headers->get('x-date'), $request->getContent());
+    $signatureChecked = $paramsSignature[SIGNATURE_DIGEST] === $signature2;
 
     if (!$signatureChecked) {
         $msg = 'Invalid signature';
