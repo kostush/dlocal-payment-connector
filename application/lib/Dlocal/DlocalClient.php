@@ -203,7 +203,7 @@ class DlocalClient
                 'email'    => $customer['email'] ?? '',
                 'document' => $customer['document'] ?? '',
             ],
-            'description'         => 'PayOp #' . $txid,
+            'description'         => 'Order #' . $order['id'],
             'payment_method_flow' => $card ? 'DIRECT' : 'REDIRECT',
             'payment_method_id'   => static::PM_MAP[$paymentMethod['name']] ?? '',
         ];
