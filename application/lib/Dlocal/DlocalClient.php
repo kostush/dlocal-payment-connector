@@ -227,7 +227,7 @@ class DlocalClient
                 'number'           => $card['pan'],
                 'cvv'              => $card['cvv'],
                 'expiration_month' => (int) $expirationDate[0],
-                'expiration_year'  => (int) $expirationDate[1],
+                'expiration_year'  => 2000 + (int) $expirationDate[1],
             ];
         }
 
