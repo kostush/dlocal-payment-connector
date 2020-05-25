@@ -85,7 +85,7 @@ try {
             'status'                => $status,
         ];
         try {
-            $response = \engineClient()->updateStatus($engineRequest);
+            $response = \engineClient()->updateStatus($engineRequest, false);
         } catch (RequestException $e) {
             $response = [];
             $message = $e->getMessage();
