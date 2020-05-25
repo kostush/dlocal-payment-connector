@@ -138,7 +138,7 @@ try {
     ];
 
     try {
-        $response = \engineClient()->updateStatus($engineRequest);
+        $response = \engineClient()->updateStatus($engineRequest, true);
     } catch (RequestException $e) {
         $response = [];
         $message = $e->getMessage();
