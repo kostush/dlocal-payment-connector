@@ -65,7 +65,7 @@ class DlocalClient
         'dlocal_bank_transfer_upi_india'                              => 'UI',
         'dlocal_bank_transfer_net_banking_india_india'                => 'NB',
         'dlocal_bank_transfer_rupay_india'                            => 'RU',
-        'dlocal_cards_local_visa_indonesia'                           => 'CARD',
+        'dlocal_cards_local_rupay_india'                              => 'CARD',
         'dlocal_cards_local_mastercard_indonesia'                     => 'CARD',
         'dlocal_cards_local_american_express_indonesia'               => 'CARD',
         'dlocal_bank_transfer_jcb_indonesia'                          => 'JC',
