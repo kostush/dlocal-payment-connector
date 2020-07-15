@@ -53,6 +53,7 @@ try {
 
     try {
         $dlocalResponse = $client->getInvoiceStatus($invoiceId);
+        $txid = $dlocalResponse['order_id'];
     } catch (DlocalClientException $e) {
         logger()->error(
             $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
@@ -85,7 +86,7 @@ try {
             'status'                => $status,
         ];
         try {
-            $response = \engineClient()->updateStatus($engineRequest, false);
+            $response = \engineClient()->updateStatus($engineRequest, true);
         } catch (RequestException $e) {
             $response = [];
             $message = $e->getMessage();
