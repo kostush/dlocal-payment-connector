@@ -1,5 +1,6 @@
 <?php
 
+use GuzzleHttp\Exception\RequestException;
 use Lib\ConstantBag;
 use Lib\ErrorCodes;
 use Lib\PollingResponseDto;
