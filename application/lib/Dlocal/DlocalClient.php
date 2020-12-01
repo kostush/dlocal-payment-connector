@@ -106,8 +106,14 @@ class DlocalClient
         'dlocal_bank_transfer_bancolombia_morocco'                    => 'BN',
         'dlocal_bank_transfer_banco_do_brasil_peru'                   => 'BB',
         'dlocal_cash_spei_peru'                                       => 'SE',
-        'dlocal_bank_transfer_scotiabank_peru'                        => 'ST'
-
+        'dlocal_bank_transfer_scotiabank_peru'                        => 'ST',
+        'dlocal_ewallet_fawry_egypt'                                  => 'FW',
+        'dlocal_cards_local_visa_turkey'                              => 'CARD',
+        'dlocal_cards_local_visa_debit_turkey'                        => 'CARD',
+        'dlocal_cards_local_mastercard_turkey'                        => 'CARD',
+        'dlocal_cards_local_mastercard_debit_turkey'                  => 'CARD',
+        'dlocal_cards_local_american_express_turkey'                  => 'CARD',
+        'dlocal_cards_local_troy_turkey'                              => 'CARD',
     ];
 
     /**
