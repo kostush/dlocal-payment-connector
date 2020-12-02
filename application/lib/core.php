@@ -66,7 +66,10 @@ function redirect($url, $permanent = false)
  */
 function writeLog(array $context, string $filename = 'general') : void
 {
-    if (environment() === 'prod') {
+    if (environment() !== 'dev') {
+        if (function_exists('formatLogMessage')) {
+            $filename = formatLogMessage($filename);
+        }
         \logger()->info($filename, $context);
 
     } else {
@@ -82,6 +85,18 @@ function writeLog(array $context, string $filename = 'general') : void
     ";
         @\file_put_contents($path, $message, FILE_APPEND);
     }
+}
+
+/**
+ * @param string $msg
+ *
+ * @return string
+ */
+function formatLogMessage(string $msg) : string
+{
+    global $currentRoute;
+
+    return '[' . strtoupper($currentRoute) . '] ' . $msg;
 }
 
 /**

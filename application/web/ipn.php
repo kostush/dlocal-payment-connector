@@ -179,13 +179,3 @@ try {
 
     return errorResponse($e->getMessage(), ErrorCodes::CONNECTOR_INTERNAL_ERROR);
 }
-
-/**
- * @param string $msg
- *
- * @return string
- */
-function formatLogMessage(string $msg) : string
-{
-    return "[IPN] {$msg}";
-}

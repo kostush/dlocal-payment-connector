@@ -107,14 +107,3 @@ try {
         Response::HTTP_INTERNAL_SERVER_ERROR
     );
 }
-
-
-/**
- * @param string $msg
- *
- * @return string
- */
-function formatLogMessage(string $msg) : string
-{
-    return "[REFUND] {$msg}";
-}
