@@ -17,7 +17,7 @@ $path = \explode('/', $requestUrl);
 $url = \array_pop($path);
 
 // Health Check
-if ($url === '') {
+if ($url === '' || $url === 'health') {
     $r = new Response();
     $r->send();
     exit();
