@@ -76,7 +76,7 @@ class DlocalClient
         'dlocal_cards_local_carnet_credito_mexico' => 'CARD',
         'dlocal_cards_local_carnet_debito_mexico' => 'CARD',
         'dlocal_prepayment_bancomer_mexico' => 'BV',
-        'dlocal_bank_transfer_santander_mexico' => 'SB',
+        'dlocal_bank_transfer_santander_mexico' => 'SM',
         'dlocal_cash_spei_mexico' => 'SE',
         'dlocal_cards_local_morocco' => 'CARD',
         'dlocal_bank_transfer_amanpay_morocco' => 'AM',
