@@ -121,7 +121,7 @@ class DlocalClient
         'dlocal_cards_local_cordial_argentina' => 'CARD',
         'dlocal_cards_local_cordobesa_argentina' => 'CARD',
         'dlocal_cards_local_aura_brazil' => 'CARD',
-        'dlocal_cards_local_visa_debit_chile' => 'CARD',
+        'dlocal_cards_local_visa_debit_chile' => 'WP',
         'dlocal_cards_local_presto_chile' => 'CARD',
         'dlocal_cards_local_cmr_chile' => 'CARD',
         'dlocal_cards_local_american_express_india' => 'CARD',
