@@ -90,7 +90,7 @@ class DlocalClient
         'dlocal_cash_red_pagos_uruguay' => 'RE',
         'dlocal_cash_abitab_uruguay' => 'AI',
         'dlocal_bank_transfer_bbva_argentina' => 'BP',
-        'dlocal_bank_transfer_scotiabank_chile' => 'ST',
+        'dlocal_bank_transfer_scotiabank_chile' => 'WP',
         'dlocal_bank_transfer_wechat_china' => 'WC',
         'dlocal_bank_transfer_alipay_china' => 'AP',
         'dlocal_cash_davivienda_colombia' => 'DA',
