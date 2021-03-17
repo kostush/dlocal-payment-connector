@@ -9,6 +9,7 @@ $routes = [
     'checkout' => ['script' => 'checkout.php', 'type' => 'application/json'],
     'ipn' => ['script' => 'ipn.php', 'type' => 'application/json'],
     'refund' => ['script' => 'refund.php', 'type' => 'application/json'],
+    'transaction-status' => ['script' => 'transaction-status.php', 'type' => 'application/json'],
 ];
 
 $requestUrl = \trim($_REQUEST['_url'], '/');
