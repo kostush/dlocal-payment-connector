@@ -22,7 +22,7 @@ try {
     if (
         empty($shopConfig['API_LOGIN'])
         || empty($shopConfig['API_TRANS_KEY'])
-        || empty($shopConfig['API_SECRET_KEYv'])
+        || empty($shopConfig['API_SECRET_KEY'])
     ) {
         return errorResponse('Passed invalid shop config', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
