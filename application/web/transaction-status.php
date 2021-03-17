@@ -1,6 +1,6 @@
 <?php
 
-use Lib\{ConstantBag, ErrorCodes, TransactionStatusResponseDto};
+use Lib\{ConstantBag, Dlocal\DlocalClientException, ErrorCodes, TransactionStatusResponseDto};
 use Symfony\Component\HttpFoundation\{Request, Response};
 
 /**
@@ -40,7 +40,7 @@ try {
         $responseDto->setTransactionData($invoice);
         $responseDto->setCurrency($invoice['currency']);
         $responseDto->setAmount($invoice['amount']);
-    } catch (\Throwable $e) {
+    } catch (DlocalClientException $e) {
         logger()->error(formatLogMessage($e->getMessage()), ['trace' => $e->getTraceAsString()]);
 
         return errorResponse(
