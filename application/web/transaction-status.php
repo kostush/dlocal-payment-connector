@@ -20,11 +20,9 @@ try {
 
     $shopConfig = $request->request->get('shopConfig');
     if (
-        empty($shopConfig['account'])
-        || empty($shopConfig['API_PASSWORD'])
-        || empty($shopConfig['API_USERNAME'])
-        || empty($shopConfig['API_CLIENT_ID'])
-        || empty($shopConfig['API_CLIENT_SECRET'])
+        empty($shopConfig['API_LOGIN'])
+        || empty($shopConfig['API_TRANS_KEY'])
+        || empty($shopConfig['API_SECRET_KEYv'])
     ) {
         return errorResponse('Passed invalid shop config', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
