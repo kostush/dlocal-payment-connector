@@ -157,6 +157,7 @@ class DlocalClient
         'dlocal_cards_local_tarjeta_shopping_argentina' => 'TS',
         'dlocal_cards_local_cabal_debito_argentina' => 'LD',
         'dlocal_cash_pix_via_qr_code_brazil' => 'PQ',
+        'dlocal_bank_transfer_pix_brazil' => 'PQ',
         'dlocal_cards_local_visa_cameroon' => 'VI',
         'dlocal_cards_local_visa_debit_cameroon' => 'VD',
         'dlocal_cards_local_mastercard_cameroon' => 'MC',
@@ -460,7 +461,7 @@ class DlocalClient
         }
 
         if ($invoice['currency'] !== $currency) {
-            throw new RbkClientException(
+            throw new DlocalClientException(
                 'Unable create refund for currency different from invoice currency',
                 ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST,
                 Response::HTTP_UNPROCESSABLE_ENTITY,
