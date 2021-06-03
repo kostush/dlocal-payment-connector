@@ -184,7 +184,7 @@ class DlocalClient
         'dlocal_bank_transfer_mobile_money_cameroon' => 'MW',
         'dlocal_bank_transfer_mobile_money_ghana' => 'MW',
         'dlocal_bank_transfer_mobile_money_senegal' => 'MW',
-        'dlocal_bank_transfer_banco_nacional_de_bolivia_bolivia ' => 'IO',
+        'dlocal_bank_transfer_banco_nacional_de_bolivia_bolivia' => 'IO',
     ];
 
     /**
