@@ -1,24 +1,18 @@
 <?php
 
-use Lib\ConstantBag;
-use Lib\ErrorCodes;
-use Lib\Dlocal\DlocalClientException;
-use Lib\RefundResponseDto;
-use Symfony\Component\HttpFoundation\Response;
+use Lib\{ConstantBag, ErrorCodes, Dlocal\DlocalClientException, RefundResponseDto};
+use Symfony\{Component\HttpFoundation\Request, Component\HttpFoundation\Response};
+
+/**
+ * @var Request $request
+ * @var array $requestContext
+ */
 
 try {
-    $request = request();
-    $requestContext = [
-        'headers' => $request->headers->all(),
-        'request' => $request->request->all(),
-        'query' => $request->query->all(),
-    ];
-    writeLog($requestContext, 'refund');
-
     $invoiceId = $request->request->get('invoiceId');
     if (!$invoiceId) {
         $msg = "Invoice ID doesn't exists";
-        logger()->error(formatLogMessage($msg), ['requestContext' => $requestContext]);
+        writeError($msg, ['requestContext' => $requestContext]);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
@@ -26,7 +20,7 @@ try {
     $refundId = $request->request->get('refundId');
     if (!$refundId) {
         $msg = "Refund ID doesn't exists";
-        logger()->error(formatLogMessage($msg), ['requestContext' => $requestContext]);
+        writeError($msg, ['requestContext' => $requestContext]);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
@@ -34,7 +28,7 @@ try {
     $amount = $request->request->get('amount');
     if (!$amount) {
         $msg = 'Invalid amount';
-        logger()->error(formatLogMessage($msg), ['requestContext' => $requestContext]);
+        writeError($msg, ['requestContext' => $requestContext]);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
@@ -42,26 +36,30 @@ try {
     $currency = $request->request->get('currency');
     if (!$currency) {
         $msg = "Currency ID doesn't exists";
-        logger()->error(formatLogMessage($msg), ['requestContext' => $requestContext]);
+        writeError($msg, ['requestContext' => $requestContext]);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
     $shopConfig = $request->request->get('shopConfig');
-    if (empty($shopConfig['API_LOGIN'])) {
+    if (
+        empty($shopConfig['API_LOGIN'])
+        || empty($shopConfig['API_TRANS_KEY'])
+        || empty($shopConfig['API_SECRET_KEY'])
+    ) {
         $msg = 'Passed invalid shopConfig';
-        logger()->error(formatLogMessage($msg), $requestContext);
+        writeError($msg, $requestContext);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $client = \dlocalClient($shopConfig);
+    $client = dlocalClient($shopConfig);
 
     try {
-        $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId);
-        writeLog($refundData, 'create_refund');
+        $refundData = $client->createRefund($invoiceId, (float)$amount, $currency, $refundId);
+        writeLog('create_refund', $refundData);
     } catch (DlocalClientException $e) {
-        logger()->error(
+        writeError(
             $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
             $e->getLogContext()
         );
@@ -93,11 +91,11 @@ try {
         $refundData
     );
 
-    logger()->info(formatLogMessage('Response'), $responseDto->toArray());
+    writeLog('Response', $responseDto->toArray());
 
     return bodyResponse($responseDto->toArray());
-} catch (\Throwable $e) {
-    logger()->error(formatLogMessage($e->getMessage()), ['trace' => $e->getTraceAsString()]);
+} catch (Throwable $e) {
+    writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);
     $extra = ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()];
 
     return errorResponse(

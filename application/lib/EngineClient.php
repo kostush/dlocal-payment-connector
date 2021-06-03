@@ -26,7 +26,7 @@ class EngineClient
      */
     public static function create() : EngineClient
     {
-        return new self(\getenv('ENGINE_BASE_URI'));
+        return new self(getenv('ENGINE_BASE_URI'));
     }
 
     /**
@@ -58,7 +58,7 @@ class EngineClient
             ]
         );
 
-        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -82,7 +82,7 @@ class EngineClient
             ]
         ]);
 
-        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -108,7 +108,7 @@ class EngineClient
             ],
         ]);
 
-        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -133,7 +133,7 @@ class EngineClient
             ],
         ]);
 
-        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -148,7 +148,7 @@ class EngineClient
     {
         $response = $this->client->get("/v1/transactions/{$pid}/payment-info");
 
-        return \json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
 }

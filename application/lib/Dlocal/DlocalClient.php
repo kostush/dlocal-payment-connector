@@ -2,12 +2,11 @@
 
 namespace Lib\Dlocal;
 
-use Lib\ConstantBag;
-use Lib\ErrorCodes;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\RequestOptions;
+use DateTime;
+use Lib\{ConstantBag, ErrorCodes};
+use GuzzleHttp\{Client, Exception\RequestException, RequestOptions};
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Class DlocalClient
@@ -271,7 +270,7 @@ class DlocalClient
             'currency' => $order['currency'],
             'country' => $paymentMethod['countries'][0],
             'order_id' => $txid,
-            'notification_url' => \getenv('NOTIFICATION_URL'),
+            'notification_url' => getenv('NOTIFICATION_URL'),
             'callback_url' => $resultUrl,
             'payer' => [
                 'name' => $customer['name'] ?? '',
@@ -306,7 +305,7 @@ class DlocalClient
             ];
         }
 
-        writeLog($requestData, 'invoice_request');
+        writeLog('invoice_request', $requestData);
 
         return $this->sendRequest($card ? 'secure_payments' : 'payments', $requestData);
     }
@@ -334,10 +333,10 @@ class DlocalClient
         if (empty($data)) {
             $data = '';
         } elseif (is_array($data)) {
-            $data = \json_encode($data);
+            $data = json_encode($data);
         }
 
-        return \hash_hmac(
+        return hash_hmac(
             'sha256',
             $this->apiLogin . $dateTime . $data,
             $this->apiSecretKey
@@ -358,7 +357,7 @@ class DlocalClient
 
         $this->lastRequest = $data;
 
-        $dateTime = new \DateTime();
+        $dateTime = new DateTime();
         $dateTime = $dateTime->format('c');
         $signature = $this->getSignature($dateTime, $data);
 
@@ -381,7 +380,7 @@ class DlocalClient
                 ]);
         } catch (RequestException $e) {
             throw $this->handleRequestException($e, $logContext);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $logContext['trace'] = $e->getTrace();
             throw new DlocalClientException(
                 'Internal error. Please contact support.',
@@ -395,7 +394,7 @@ class DlocalClient
         $contents = $response->getBody()->getContents();
         $response = [];
         if ($contents) {
-            $response = \json_decode($contents, true);
+            $response = json_decode($contents, true);
         }
 
         return $response ?? [];
@@ -424,9 +423,9 @@ class DlocalClient
             'amount' => $amount,
             'currency' => $currency,
             'description' => 'Refund #' . $refundId,
-            'notification_url' => \getenv('NOTIFICATION_URL'),
+            'notification_url' => getenv('NOTIFICATION_URL'),
         ];
-        writeLog($requestData, 'refund_request');
+        writeLog('refund_request', $requestData);
 
         return $this->sendRequest('refunds', $requestData);
     }
@@ -487,7 +486,7 @@ class DlocalClient
         if ($response) {
             $contents = $response->getBody()->getContents();
             $logContext['response'] = $contents;
-            $contents = \json_decode($contents, true);
+            $contents = json_decode($contents, true);
             if (!empty($contents['code'])) {
                 $code = $contents['code'];
             }

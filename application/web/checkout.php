@@ -1,20 +1,14 @@
 <?php
 
-use Lib\CheckoutResponseDto;
-use Lib\ConstantBag;
-use Lib\ErrorCodes;
-use Lib\Dlocal\DlocalClientException;
-use Symfony\Component\HttpFoundation\Response;
+use Lib\{CheckoutResponseDto, ConstantBag, ErrorCodes, Dlocal\DlocalClientException};
+use Symfony\Component\HttpFoundation\{Request, Response};
+
+/**
+ * @var Request $request
+ * @var array $requestContext
+ */
 
 try {
-    $request = request();
-    $requestContext = [
-        'headers' => $request->headers->all(),
-        'request' => $request->request->all(),
-        'query'   => $request->query->all(),
-    ];
-    writeLog($requestContext, 'checkout');
-
     $txid = $request->request->get('txid');
     if (!$txid) {
         return errorResponse("Transaction ID doesn't exists", ErrorCodes::CONNECTOR_INVALID_REQUEST);
@@ -48,14 +42,18 @@ try {
     }
 
     $shopConfig = $request->request->get('shopConfig');
-    if (empty($shopConfig['API_LOGIN'])) {
+    if (
+        empty($shopConfig['API_LOGIN'])
+        || empty($shopConfig['API_TRANS_KEY'])
+        || empty($shopConfig['API_SECRET_KEY'])
+    ) {
         $msg = 'Passed invalid shopConfig';
-        logger()->error($msg, $requestContext);
+        writeError($msg, $requestContext);
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $client = \dlocalClient($shopConfig);
+    $client = dlocalClient($shopConfig);
 
     try {
         $response = $client->createInvoice(
@@ -66,10 +64,10 @@ try {
             $paymentMethod,
             $resultUrl
         );
-        writeLog(['txid' => $txid, 'response' => $response], 'checkout_invoice');
+        writeLog('checkout_invoice', ['txid' => $txid, 'response' => $response]);
     } catch (DlocalClientException $e) {
         // don't log several messages
-        logger()->error(
+        writeError(
             $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
             $e->getLogContext()
         );
@@ -82,27 +80,27 @@ try {
         );
     }
 
-    $status = $stateMap[\strtoupper($response['status'])] ?? ConstantBag::STATUS_PENDING;
+    $status = $stateMap[strtoupper($response['status'])] ?? ConstantBag::STATUS_PENDING;
     if ($status === ConstantBag::STATUS_FAIL || empty($response['id'])) {
         $code = $response['status_code'] ?? $response['status_code'] ?? ErrorCodes::SERVER_ERROR;
         $msg = ErrorCodes::postProcessErrorMessage($code, $response['status_detail'] ?? 'Invalid response');
 
-        logger()->error($msg, ['response' => $response]);
+        writeError($msg, ['response' => $response]);
 
         return errorResponse($msg, $code, [
-            'txid'     => $txid,
+            'txid' => $txid,
             'response' => $response,
         ]);
     }
 
     $checkoutLogs = [
-        'checkout_request'  => $client->getLastRequest(),
+        'checkout_request' => $client->getLastRequest(),
         'checkout_response' => $response,
     ];
     $nextPointDataset = [];
     if (isset($response['redirect_url'])) {
         $nextPointDataset = [
-            'redirect_url' => $response['redirect_url']
+            'redirect_url' => $response['redirect_url'],
         ];
     }
 
@@ -112,11 +110,11 @@ try {
         $checkoutLogs
     );
 
-    writeLog($responseDto->toArray(), 'checkout_response');
+    writeLog('checkout_response', $responseDto->toArray());
 
     return bodyResponse($responseDto->toArray());
-} catch (\Throwable $e) {
-    logger()->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
+} catch (Throwable $e) {
+    writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);
     $extra = ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()];
 
     return errorResponse(

@@ -56,47 +56,54 @@ function bodyResponse(array $body, int $httpCode = Response::HTTP_OK) : JsonResp
  */
 function redirect($url, $permanent = false)
 {
-    \header('Location: '.$url, true, $permanent ? 301 : 302);
+    header('Location: '.$url, true, $permanent ? 301 : 302);
     exit();
 }
 
 /**
+ * @param string $name
  * @param array $context
- * @param string|null $filename filename without extension
+ * @param string|null $_txid
  */
-function writeLog(array $context, string $filename = 'general') : void
+function writeLog(string $name, array $context, string $_txid = null) : void
 {
-    if (environment() !== 'dev') {
-        if (function_exists('formatLogMessage')) {
-            $filename = formatLogMessage($filename);
-        }
-        \logger()->info($filename, $context);
+    global $currentRoute, $txid;
 
-    } else {
-        $path = LOG_DIR . '/' . $filename . '_' . date('Y-m-d') . '.log';
-        $prefix = '[' . \date('Y-m-d H:i:s') . '] ';
-        $message = \json_encode($context);
-        $message = "
- -----------------------------------------------------------------
-|
-| $prefix: $message   
-|
- -----------------------------------------------------------------
-    ";
-        @\file_put_contents($path, $message, FILE_APPEND);
+    $_txid ??= $txid;
+    if ($_txid) {
+        $name = '[TXID:' . $_txid . '] ' . $name;
+    }
+
+    if (environment() !== 'dev') {
+        $name = '[' . strtoupper($currentRoute) . '] ' . $name;
+
+        try {
+            \logger()->debug($name, $context);
+        } catch (Exception $e) {
+        }
+    } elseif (PHP_SAPI !== 'cli') {
+        var_dump($name, $context);
     }
 }
 
 /**
- * @param string $msg
- *
- * @return string
+ * @param string $name
+ * @param array $context
+ * @param string|null $_txid
  */
-function formatLogMessage(string $msg) : string
+function writeError(string $name, array $context, string $_txid = null) : void
 {
-    global $currentRoute;
+    global $currentRoute, $txid;
 
-    return '[' . strtoupper($currentRoute) . '] ' . $msg;
+    $_txid ??= $txid;
+    if ($_txid) {
+        $name = '[TXID:' . $_txid . '] ' . $name;
+    }
+    $name = '[' . strtoupper($currentRoute) . '] ' . $name;
+    try {
+        \logger()->error($name, $context);
+    } catch (Exception $e) {
+    }
 }
 
 /**
@@ -105,9 +112,9 @@ function formatLogMessage(string $msg) : string
 function request() : Request
 {
     $request = Request::createFromGlobals();
-    if (0 === \strpos($request->headers->get('content-type'), 'application/json')) {
-        $data = \json_decode($request->getContent(), true);
-        $request->request->replace(\is_array($data) ? $data : []);
+    if (0 === strpos($request->headers->get('content-type'), 'application/json')) {
+        $data = json_decode($request->getContent(), true);
+        $request->request->replace(is_array($data) ? $data : []);
     }
 
     return $request;
@@ -120,8 +127,8 @@ function request() : Request
  */
 function getAccounts() : array
 {
-    return \json_decode(
-        \file_get_contents(__DIR__ .'/../storage/accounts.' . environment() . '.json'),
+    return json_decode(
+        file_get_contents(__DIR__ .'/../storage/accounts.' . environment() . '.json'),
         true,
         512,
         JSON_THROW_ON_ERROR
@@ -135,10 +142,10 @@ function getAccounts() : array
  */
 function environment() : string
 {
-    $env = \getenv('APP_ENV');
+    $env = getenv('APP_ENV');
     $envs = ['dev', 'prod', 'stage'];
 
-    return !$env || !\in_array(\strtolower($env), $envs, true) ? 'dev' : $env;
+    return !$env || !in_array(strtolower($env), $envs, true) ? 'dev' : $env;
 }
 
 /**
@@ -154,7 +161,7 @@ function getLoggingLevel() : int
  *
  * Example:
  * <pre>
- *         logger()->error($msg, [
+ *         writeError($msg, [
  *              'request' => $requestContext,
  *              // Sentry tags. Allowed to search by them
  *              'tags' => [
@@ -174,7 +181,6 @@ function logger() : LoggerInterface
 }
 
 /**
- * @param string $account
  * @param $accountConfig
  *
  * @return DlocalClient
@@ -182,7 +188,7 @@ function logger() : LoggerInterface
 function dlocalClient($accountConfig) : DlocalClient
 {
     return new DlocalClient(
-        \getenv('API_BASE_URI'),
+        getenv('API_BASE_URI'),
         $accountConfig['API_LOGIN'],
         $accountConfig['API_TRANS_KEY'],
         $accountConfig['API_SECRET_KEY']
@@ -215,7 +221,7 @@ const SIGNATURE_PATTERN = '|(\S+), Signature: (.*)|i';
  */
 function getParametersContentSignature(string $contentSignature) : array
 {
-    \preg_match_all(SIGNATURE_PATTERN, $contentSignature, $matches, PREG_PATTERN_ORDER);
+    preg_match_all(SIGNATURE_PATTERN, $contentSignature, $matches, PREG_PATTERN_ORDER);
     $params = [];
     $params[SIGNATURE_ALG] = !empty($matches[1][0]) ? $matches[1][0] : '';
     $params[SIGNATURE_DIGEST] = !empty($matches[2][0]) ? $matches[2][0] : '';

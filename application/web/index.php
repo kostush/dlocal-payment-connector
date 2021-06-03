@@ -12,10 +12,10 @@ $routes = [
     'transaction-status' => ['script' => 'transaction-status.php', 'type' => 'application/json'],
 ];
 
-$requestUrl = \trim($_REQUEST['_url'], '/');
+$requestUrl = trim($_REQUEST['_url'], '/');
 $_SERVER['REQUEST_URI'] = '/'.$requestUrl;
-$path = \explode('/', $requestUrl);
-$url = \array_pop($path);
+$path = explode('/', $requestUrl);
+$url = array_pop($path);
 
 // Health Check
 if ($url === '' || $url === 'health') {
@@ -33,7 +33,7 @@ $requestContext = [
 
 if (isset($routes[$url])) {
     $currentRoute = $routes[$url]['script'];
-    writeLog($requestContext);
+    writeLog('general', $requestContext);
 
     $response = include_once $currentRoute;
 
@@ -46,7 +46,7 @@ if (isset($routes[$url])) {
 }
 
 $requestContext['message'] = "Page {$url} not found";
-writeLog($requestContext);
+writeLog('general', $requestContext);
 $response = errorResponse("Page {$url} not found", 404, [], Response::HTTP_NOT_FOUND);
 $response->send();
 exit;

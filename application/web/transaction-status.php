@@ -29,7 +29,7 @@ try {
 
     $responseDto = new TransactionStatusResponseDto($invoiceId, ConstantBag::STATUS_PENDING);
     try {
-        $client = \dlocalClient($shopConfig);
+        $client = dlocalClient($shopConfig);
 
         $invoice = $client->getInvoiceStatus($invoiceId);
         $status = $stateMap[$invoice['status']] ?? ConstantBag::STATUS_PENDING;
@@ -39,7 +39,7 @@ try {
         $responseDto->setCurrency($invoice['currency']);
         $responseDto->setAmount($invoice['amount']);
     } catch (DlocalClientException $e) {
-        logger()->error(formatLogMessage($e->getMessage()), ['trace' => $e->getTraceAsString()]);
+        writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);
 
         return errorResponse(
             $e->getMessage(),
@@ -50,8 +50,8 @@ try {
     }
 
     return bodyResponse($responseDto->toArray());
-} catch (\Throwable $e) {
-    logger()->error(formatLogMessage($e->getMessage()), ['trace' => $e->getTraceAsString()]);
+} catch (Throwable $e) {
+    writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);
     $extra = ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()];
 
     return errorResponse(

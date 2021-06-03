@@ -1,24 +1,15 @@
 <?php
 
 use GuzzleHttp\Exception\RequestException;
-use Lib\ConstantBag;
-use Lib\ErrorCodes;
-use Lib\PollingResponseDto;
-use Lib\Dlocal\DlocalClientException;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Lib\{ConstantBag, ErrorCodes, PollingResponseDto, Dlocal\DlocalClientException};
+use Symfony\{Component\HttpFoundation\Request, Component\HttpFoundation\Response};
+
+/**
+ * @var Request $request
+ * @var array $requestContext
+ */
 
 try {
-    $request = request();
-    $requestContext = [
-        'headers' => $request->headers->all(),
-        'request' => $request->request->all(),
-        'query'   => $request->query->all(),
-        'method'  => $request->getMethod(),
-    ];
-
-    writeLog($requestContext, 'polling');
-
     $responseDto = new PollingResponseDto(ConstantBag::STATUS_PENDING);
 
     if (!$request->isMethod(Request::METHOD_POST)) {
@@ -42,21 +33,25 @@ try {
     }
 
     $shopConfig = $request->request->get('shopConfig');
-    if (empty($shopConfig['API_LOGIN'])) {
+    if (
+        empty($shopConfig['API_LOGIN'])
+        || empty($shopConfig['API_TRANS_KEY'])
+        || empty($shopConfig['API_SECRET_KEY'])
+    ) {
         $msg = 'Passed invalid shopConfig';
         $responseDto->setMessage($msg);
-        logger()->error($msg, $requestContext);
+        writeError($msg, $requestContext);
 
         return bodyResponse($responseDto->toArray());
     }
 
-    $client = \dlocalClient($shopConfig);
+    $client = dlocalClient($shopConfig);
 
     try {
         $dlocalResponse = $client->getInvoiceStatus($invoiceId);
         $txid = $dlocalResponse['order_id'];
     } catch (DlocalClientException $e) {
-        logger()->error(
+        writeError(
             $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
             $e->getLogContext()
         );
@@ -66,7 +61,7 @@ try {
         return bodyResponse($responseDto->toArray());
     }
 
-    writeLog(['invoiceId' => $invoiceId, 'response' => $dlocalResponse], 'polling_response');
+    writeLog('polling_response', ['invoiceId' => $invoiceId, 'response' => $dlocalResponse]);
 
     $status = $dlocalResponse && !empty($dlocalResponse['status']) && isset($stateMap[$dlocalResponse['status']])
         ? $stateMap[$dlocalResponse['status']]
@@ -77,22 +72,21 @@ try {
     if ($status === ConstantBag::STATUS_PENDING && $additionalData && !empty($additionalData['redirect_url'])) {
         $responseDto->setFormMethod(Request::METHOD_GET);
         $responseDto->setFormUrl($additionalData['redirect_url']);
-
     } elseif (
         $status === ConstantBag::STATUS_FAIL
         || $status === ConstantBag::STATUS_SUCCESS
     ) {
         $engineRequest = [
             'transactionIdentifier' => $txid,
-            'status'                => $status,
+            'status' => $status,
         ];
         try {
-            $response = \engineClient()->updateStatus($engineRequest, true);
+            $response = engineClient()->updateStatus($engineRequest, true);
         } catch (RequestException $e) {
             $response = [];
             $message = $e->getMessage();
             if ($e->hasResponse()) {
-                $response = \json_decode($e->getResponse()->getBody()->getContents(), true);
+                $response = json_decode($e->getResponse()->getBody()->getContents(), true);
                 $message = $response['message'] ?? $e->getMessage();
             }
             $context = [
@@ -101,29 +95,27 @@ try {
                 'error' => $e->getMessage(),
             ];
 
-            logger()->error($message, $context);
-            writeLog($context, 'polling_engine_response_error');
+            writeError($message, $context);
 
             $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
 
             return $response->send();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
-            logger()->error($e->getMessage(), $context);
-            writeLog($context, 'polling_engine_response_error');
+            writeError($e->getMessage(), $context);
 
             $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
 
             return $response->send();
         }
         $context = ['request' => $engineRequest, 'response' => $response];
-        writeLog($context, 'polling_engine_response');
+        writeLog('polling_engine_response', $context);
     }
     $responseDto->setStatus($status);
 
     return bodyResponse($responseDto->toArray());
-} catch (\Throwable $e) {
-    logger()->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
+} catch (Throwable $e) {
+    writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);
     $extra = ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()];
 
     return errorResponse(
