@@ -149,7 +149,6 @@ try {
         ];
 
         writeError($message, $context);
-        writeLog('ipn_engine_response_error', $context);
 
         $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -157,7 +156,6 @@ try {
     } catch (Throwable $e) {
         $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
         writeError($e->getMessage(), $context);
-        writeLog('ipn_engine_response_error', $context);
 
         $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
 
@@ -165,7 +163,7 @@ try {
     }
 
     $context = ['request' => $engineRequest, 'response' => $response];
-    writeLog('ipn_engine_response', $context);
+    writeLog('engine_response', $context);
 
     $response = new Response('RECEIVED OK');
 

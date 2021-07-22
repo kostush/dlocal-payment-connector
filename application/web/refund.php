@@ -91,7 +91,7 @@ try {
         $refundData
     );
 
-    writeLog('Response', $responseDto->toArray());
+    writeLog('RESPONSE', $responseDto->toArray());
 
     return bodyResponse($responseDto->toArray());
 } catch (Throwable $e) {

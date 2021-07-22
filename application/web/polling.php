@@ -61,8 +61,6 @@ try {
         return bodyResponse($responseDto->toArray());
     }
 
-    writeLog('polling_response', ['invoiceId' => $invoiceId, 'response' => $dlocalResponse]);
-
     $status = $dlocalResponse && !empty($dlocalResponse['status']) && isset($stateMap[$dlocalResponse['status']])
         ? $stateMap[$dlocalResponse['status']]
         : ConstantBag::STATUS_PENDING;
@@ -109,10 +107,11 @@ try {
             return $response->send();
         }
         $context = ['request' => $engineRequest, 'response' => $response];
-        writeLog('polling_engine_response', $context);
+        writeLog('engine_response', $context);
     }
     $responseDto->setStatus($status);
 
+    writeLog('RESPONSE', $responseDto->toArray());
     return bodyResponse($responseDto->toArray());
 } catch (Throwable $e) {
     writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);

@@ -49,6 +49,7 @@ try {
         );
     }
 
+    writeLog('RESPONSE', $responseDto->toArray());
     return bodyResponse($responseDto->toArray());
 } catch (Throwable $e) {
     writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);

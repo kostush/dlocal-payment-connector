@@ -64,7 +64,6 @@ try {
             $paymentMethod,
             $resultUrl
         );
-        writeLog('checkout_invoice', ['txid' => $txid, 'response' => $response]);
     } catch (DlocalClientException $e) {
         // don't log several messages
         writeError(
@@ -110,8 +109,7 @@ try {
         $checkoutLogs
     );
 
-    writeLog('checkout_response', $responseDto->toArray());
-
+    writeLog('RESPONSE', $responseDto->toArray());
     return bodyResponse($responseDto->toArray());
 } catch (Throwable $e) {
     writeError($e->getMessage(), ['trace' => $e->getTraceAsString()]);

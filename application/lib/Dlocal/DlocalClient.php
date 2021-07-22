@@ -305,9 +305,10 @@ class DlocalClient
             ];
         }
 
-        writeLog('invoice_request', $requestData);
-
-        return $this->sendRequest($card ? 'secure_payments' : 'payments', $requestData);
+        writeLog('createInvoice request', $requestData);
+        $response = $this->sendRequest($card ? 'secure_payments' : 'payments', $requestData);
+        writeLog('createInvoice response', $response);
+        return $response;
     }
 
     /**
@@ -319,7 +320,9 @@ class DlocalClient
      */
     public function getInvoiceStatus(string $invoiceId) : array
     {
-        return $this->sendRequest('payments/' . $invoiceId);
+        $response = $this->sendRequest('payments/' . $invoiceId);
+        writeLog('getInvoiceStatus response', $response);
+        return $response;
     }
 
     /**
