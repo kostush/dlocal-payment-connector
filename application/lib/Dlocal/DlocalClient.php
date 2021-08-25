@@ -265,6 +265,7 @@ class DlocalClient
         array $paymentMethod,
         string $resultUrl
     ) : array {
+        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', ' '], ['', '', ''] ,$paymentMethod['name']);
         $requestData = [
             'amount' => $order['amount'],
             'currency' => $order['currency'],
@@ -279,7 +280,7 @@ class DlocalClient
             ],
             'description' => 'Order #' . $order['id'],
             'payment_method_flow' => $card ? 'DIRECT' : 'REDIRECT',
-            'payment_method_id' => static::PM_MAP[$paymentMethod['name']] ?? '',
+            'payment_method_id' => static::PM_MAP[$paymentMethodName] ?? '',
         ];
 
         if (
