@@ -57,17 +57,13 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
-    try {
-        $response = engineClient()->getTransactionInfoByPid($invoiceId);
-        $payInfoData = $response['data'];
-
-        writeLog('Engine: getTransactionInfoByPid', [
-            'pid' => $invoiceId,
-            'txid' => $payInfoData['identifier'],
-            'response' => $response,
-            'requestContext' => $requestContext,
-        ]);
-    } catch (RequestException $e) {
+    $parseResponseFn = static function (
+        RequestException $e,
+        string $invoiceId,
+        string $txid,
+        array $requestContext,
+        string $msgTpl
+    ) : string {
         $response = [];
         $message = $e->getMessage();
         if ($e->hasResponse()) {
@@ -80,8 +76,41 @@ try {
             'error' => $e->getMessage(),
             'requestContext' => $requestContext,
         ];
-        writeError("Engine: getTransactionInfoByPid ERROR: {$message}", $context);
+        writeError("$msgTpl $message", $context);
 
+        return $message;
+    };
+
+    try {
+        try {
+            $response = engineClient()->getTransactionInfo($txid);
+        } catch (RequestException $e) {
+            $message = $parseResponseFn(
+                $e,
+                $invoiceId,
+                $txid,
+                $requestContext,
+                'Engine: getTransactionInfoByTxId ERROR:'
+            );
+            $response = engineClient()->getTransactionInfoByPid($invoiceId);
+        }
+
+        $payInfoData = $response['data'];
+
+        writeLog('Engine: getTransactionInfoByPid', [
+            'pid' => $invoiceId,
+            'txid' => $payInfoData['identifier'],
+            'response' => $response,
+            'requestContext' => $requestContext,
+        ]);
+    } catch (RequestException $e) {
+        $message = $parseResponseFn(
+            $e,
+            $invoiceId,
+            $txid,
+            $requestContext,
+            'Engine: getTransactionInfoByPid ERROR:'
+        );
         $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
 
         return $response->send();

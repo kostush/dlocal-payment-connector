@@ -4,6 +4,7 @@ namespace Lib;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\RequestOptions;
+use JsonException;
 
 /**
  * Class EngineClient
@@ -151,4 +152,17 @@ class EngineClient
         return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
+
+    /**
+     * @param string $txid
+     *
+     * @return array
+     * @throws JsonException
+     */
+    public function getTransactionInfo(string $txid) : array
+    {
+        $response = $this->client->get("/v1/transactions/{$txid}/payment-info");
+
+        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    }
 }
