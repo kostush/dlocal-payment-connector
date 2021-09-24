@@ -1,0 +1,23 @@
+POST http://127.0.0.1:8407/refund-ipn
+content-type: application/json
+x-login: 9a8815c7ff
+authorization: V2-HMAC-SHA256, Signature: bc07ee33fb95e6069cfeb9f2dfed1bfd84fdea5bc3c2bb88e42ba18027ea0478
+x-date: 2021-09-23T08:15:28.228Z
+
+{
+    "id": "REF-29492-40bda5cf-693d-480c-84cd-50cc34c2227e",
+    "payment_id": "R-29492-213e292e-5619-4818-b788-e90d03882cdd",
+    "notification_url": "https://connectors.prod.payop.com/dlocal/ipn",
+    "amount": 43608,
+    "currency": "CLP",
+    "description": "Refund #2e70259b-5453-54e1-a90f-7696d51e091d",
+    "id_payment": "R-29492-213e292e-5619-4818-b788-e90d03882cdd",
+    "id_refund": 10309220,
+    "status": "SUCCESS",
+    "status_code": 200,
+    "status_detail": "The refund was paid.",
+    "created_date": "2021-09-17T19:10:07.000+0000",
+    "amount_refunded": 43608,
+    "use_orig_fx": false,
+    "order_id": "43fe2247-d034-5ac9-8734-507cf68ee357"
+}

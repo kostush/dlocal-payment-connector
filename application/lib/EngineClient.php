@@ -3,8 +3,10 @@
 namespace Lib;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\RequestOptions;
 use JsonException;
+use Throwable;
 
 /**
  * Class EngineClient
@@ -44,8 +46,8 @@ class EngineClient
      *
      * @return array
      *
-     * @throws \GuzzleHttp\Exception\RequestException
-     * @throws \Throwable
+     * @throws RequestException
+     * @throws Throwable
      */
     public function updateStatus(array $request, bool $force) : array
     {
@@ -68,8 +70,8 @@ class EngineClient
      *
      * @return array
      *
-     * @throws \GuzzleHttp\Exception\RequestException
-     * @throws \Throwable
+     * @throws RequestException
+     * @throws Throwable
      */
     public function updateAccessData(string $txid, array $data) : array
     {
@@ -91,9 +93,11 @@ class EngineClient
      *
      * @param string $refundId
      * @param string $txid
+     * @param string $error
      * @param array $extraData
      *
      * @return array
+     * @throws JsonException
      */
     public function rejectRefund(string $refundId, string $txid, string $error, array $extraData) : array
     {
@@ -120,6 +124,7 @@ class EngineClient
      * @param array $extraData
      *
      * @return array
+     * @throws JsonException
      */
     public function acceptRefund(string $refundId, string $txid, array $extraData) : array
     {
@@ -142,8 +147,8 @@ class EngineClient
      *
      * @return array
      *
-     * @throws \GuzzleHttp\Exception\RequestException
-     * @throws \Throwable
+     * @throws RequestException
+     * @throws Throwable
      */
     public function getTransactionInfoByPid(string $pid) : array
     {

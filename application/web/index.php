@@ -10,6 +10,7 @@ $routes = [
     'ipn' => ['script' => 'ipn.php', 'type' => 'application/json'],
     'refund' => ['script' => 'refund.php', 'type' => 'application/json'],
     'transaction-status' => ['script' => 'transaction-status.php', 'type' => 'application/json'],
+    'refund-ipn' => ['script' => 'refund-ipn.php', 'type' => 'application/json'],
 ];
 
 $requestUrl = trim($_REQUEST['_url'], '/');

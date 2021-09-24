@@ -255,7 +255,7 @@ class DlocalClient
      *
      * @return array
      *
-     * @throws \Lib\Dlocal\DlocalClientException
+     * @throws DlocalClientException
      */
     public function createInvoice(
         string $txid,
@@ -265,7 +265,7 @@ class DlocalClient
         array $paymentMethod,
         string $resultUrl
     ) : array {
-        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', ' '], ['', '', ''] ,$paymentMethod['name']);
+        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', ' '], ['', '', ''], $paymentMethod['name']);
         $requestData = [
             'amount' => $order['amount'],
             'currency' => $order['currency'],
@@ -301,14 +301,15 @@ class DlocalClient
                 'holder_name' => $card['holderName'],
                 'number' => $card['pan'],
                 'cvv' => $card['cvv'],
-                'expiration_month' => (int)$expirationDate[0],
-                'expiration_year' => 2000 + (int)$expirationDate[1],
+                'expiration_month' => (int) $expirationDate[0],
+                'expiration_year' => 2000 + (int) $expirationDate[1],
             ];
         }
 
         writeLog('createInvoice request', $requestData);
         $response = $this->sendRequest($card ? 'secure_payments' : 'payments', $requestData);
         writeLog('createInvoice response', $response);
+
         return $response;
     }
 
@@ -317,12 +318,13 @@ class DlocalClient
      *
      * @return array
      *
-     * @throws \Lib\Dlocal\DlocalClientException
+     * @throws DlocalClientException
      */
     public function getInvoiceStatus(string $invoiceId) : array
     {
         $response = $this->sendRequest('payments/' . $invoiceId);
         writeLog('getInvoiceStatus response', $response);
+
         return $response;
     }
 
@@ -353,7 +355,7 @@ class DlocalClient
      *
      * @return array
      *
-     * @throws \Lib\Dlocal\DlocalClientException
+     * @throws DlocalClientException
      */
     public function sendRequest(string $path, array $data = []) : array
     {
@@ -398,7 +400,7 @@ class DlocalClient
         $contents = $response->getBody()->getContents();
         $response = [];
         if ($contents) {
-            $response = json_decode($contents, true);
+            $response = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
         }
 
         return $response ?? [];
@@ -412,7 +414,7 @@ class DlocalClient
      *
      * @return array
      *
-     * @throws \Lib\Dlocal\DlocalClientException
+     * @throws DlocalClientException
      */
     public function createRefund(string $invoiceId, float $amount, string $currency, string $refundId) : array
     {
@@ -427,7 +429,7 @@ class DlocalClient
             'amount' => $amount,
             'currency' => $currency,
             'description' => 'Refund #' . $refundId,
-            'notification_url' => getenv('NOTIFICATION_URL'),
+            'notification_url' => getenv('NOTIFICATION_REFUND_URL'),
         ];
         writeLog('refund_request', $requestData);
 
@@ -442,7 +444,7 @@ class DlocalClient
      *
      * @return void
      *
-     * @throws \Lib\Dlocal\DlocalClientException
+     * @throws DlocalClientException
      */
     private function validateRefundInvoice(array $invoice, int $amount, string $currency, array $logContext) : void
     {
@@ -478,7 +480,7 @@ class DlocalClient
      * @param \GuzzleHttp\Exception\RequestException $requestException
      * @param array $logContext
      *
-     * @return \Lib\Dlocal\DlocalClientException
+     * @return DlocalClientException
      */
     private function handleRequestException(
         RequestException $requestException,
@@ -490,7 +492,7 @@ class DlocalClient
         if ($response) {
             $contents = $response->getBody()->getContents();
             $logContext['response'] = $contents;
-            $contents = json_decode($contents, true);
+            $contents = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
             if (!empty($contents['code'])) {
                 $code = $contents['code'];
             }
