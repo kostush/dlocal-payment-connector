@@ -265,7 +265,7 @@ class DlocalClient
         array $paymentMethod,
         string $resultUrl
     ) : array {
-        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', ' '], ['', '', ''], $paymentMethod['name']);
+        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', '_new_log_checkout', ' '], ['', '', ''], $paymentMethod['name']);
         $requestData = [
             'amount' => $order['amount'],
             'currency' => $order['currency'],
