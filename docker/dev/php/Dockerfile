@@ -1,4 +1,4 @@
-FROM 211725788353.dkr.ecr.eu-west-1.amazonaws.com/paydo-main:php7.4-fpm
+FROM 211725788353.dkr.ecr.eu-west-1.amazonaws.com/paydo-main:php7.4.25-fpm
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 RUN echo 'PS1="\[\033[36m\]\u\[\033[m\]@\[\033[95;1m\]dlocal.php:\[\033[34m\]\w\[\033[m\]\$ "' >> ~/.bashrc
