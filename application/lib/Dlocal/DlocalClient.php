@@ -411,12 +411,13 @@ class DlocalClient
      * @param float $amount
      * @param string $currency
      * @param string $refundId
+     * @param string|null $type
      *
      * @return array
      *
      * @throws DlocalClientException
      */
-    public function createRefund(string $invoiceId, float $amount, string $currency, string $refundId) : array
+    public function createRefund(string $invoiceId, float $amount, string $currency, string $refundId, ?string $type) : array
     {
         $logContext = ['invoiceId' => $invoiceId, 'amount' => $amount, 'currency' => $currency];
         $invoice = $this->getInvoiceStatus($invoiceId);
@@ -426,11 +427,15 @@ class DlocalClient
 
         $requestData = [
             'payment_id' => $invoiceId,
-            'amount' => $amount,
-            'currency' => $currency,
             'description' => 'Refund #' . $refundId,
             'notification_url' => getenv('NOTIFICATION_REFUND_URL'),
         ];
+
+        if (empty($type) || $type !== 'full') {
+            $requestData['amount'] = $amount;
+            $requestData['currency'] = $currency;
+        }
+
         writeLog('refund_request', $requestData);
 
         return $this->sendRequest('refunds', $requestData);

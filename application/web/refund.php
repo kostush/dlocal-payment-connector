@@ -49,6 +49,7 @@ try {
 
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
+    $type = $request->request->get('type');
 
     $shopConfig = $request->request->get('shopConfig');
     if (
@@ -65,7 +66,7 @@ try {
     $client = dlocalClient($shopConfig);
 
     try {
-        $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId);
+        $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId, $type);
         writeLog('create_refund', [
             'refundData' => $refundData,
             'requestContext' => $requestContext,
