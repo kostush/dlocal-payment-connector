@@ -423,8 +423,6 @@ class DlocalClient
         $invoice = $this->getInvoiceStatus($invoiceId);
         $logContext['invoice'] = $invoice;
 
-        $this->validateRefundInvoice($invoice, $amount, $currency, $logContext);
-
         $requestData = [
             'payment_id' => $invoiceId,
             'description' => 'Refund #' . $refundId,
@@ -434,11 +432,15 @@ class DlocalClient
         if (empty($type) || $type !== 'full') {
             $requestData['amount'] = $amount;
             $requestData['currency'] = $currency;
+        } else {
+            $this->validateRefundInvoice($invoice, $amount, $currency, $logContext);
         }
 
-        writeLog('refund_request', $requestData);
+        writeLog('createRefund request', $requestData);
+        $response = $this->sendRequest('refunds', $requestData);
+        writeLog('createRefund response', $requestData);
 
-        return $this->sendRequest('refunds', $requestData);
+        return $response;
     }
 
     /**

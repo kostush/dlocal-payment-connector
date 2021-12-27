@@ -26,7 +26,7 @@ try {
         return errorResponse($msg, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $srcTxid = $request->request->get('srcTxid');
+    $txid = $srcTxid = $request->request->get('srcTxid');
     if (!$srcTxid) {
         $msg = "Source transaction ID doesn't exists";
         writeError($msg, ['requestContext' => $requestContext]);
@@ -67,10 +67,6 @@ try {
 
     try {
         $refundData = $client->createRefund($invoiceId, (float) $amount, $currency, $refundId, $type);
-        writeLog('create_refund', [
-            'refundData' => $refundData,
-            'requestContext' => $requestContext,
-        ]);
     } catch (DlocalClientException $e) {
         writeError(
             $e->getPrevious() ? $e->getPrevious()->getMessage() : $e->getMessage(),
