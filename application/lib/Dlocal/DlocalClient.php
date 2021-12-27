@@ -429,7 +429,6 @@ class DlocalClient
             'notification_url' => getenv('NOTIFICATION_REFUND_URL'),
         ];
 
-        writeLog('createRefund type', $type);
         if (empty($type) || $type !== 'full') {
             $this->validateRefundInvoice($invoice, $amount, $currency, $logContext);
             $requestData['amount'] = $amount;
