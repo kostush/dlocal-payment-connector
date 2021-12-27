@@ -437,7 +437,7 @@ class DlocalClient
 
         writeLog('createRefund request', $requestData);
         $response = $this->sendRequest('refunds', $requestData);
-        writeLog('createRefund response', $requestData);
+        writeLog('createRefund response', $response);
 
         return $response;
     }
