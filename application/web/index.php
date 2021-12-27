@@ -20,9 +20,8 @@ $url = array_pop($path);
 
 // Health Check
 if ($url === '' || $url === 'health') {
-    $r = new Response();
-    $r->send();
-    exit();
+    $response = new Response('OK');
+    return $response->send();
 }
 
 $request = request();
