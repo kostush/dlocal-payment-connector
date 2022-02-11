@@ -37,8 +37,8 @@ try {
     }
 
     $resultUrl = $request->request->get('successRedirectUrl') ?? $request->request->get('resultUrl');
-    if (empty($resultUrl2)) {
-        return errorResponse('Passed invalid resultUrl: ' . $resultUrl, ErrorCodes::CONNECTOR_INVALID_REQUEST);
+    if (empty($resultUrl)) {
+        return errorResponse('Passed invalid resultUrl', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
     $shopConfig = $request->request->get('shopConfig');
