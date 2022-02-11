@@ -36,7 +36,7 @@ try {
         return errorResponse('Passed invalid payment method data', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
-    $resultUrl = $request->request->get('resultUrl');
+    $resultUrl = $request->request->get('successRedirectUrl') ?? $request->request->get('resultUrl');
     if (empty($resultUrl)) {
         return errorResponse('Passed invalid resultUrl', ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
