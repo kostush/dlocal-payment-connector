@@ -72,7 +72,7 @@ try {
         );
 
         return errorResponse(
-            $e->getMessage(),
+            $e->getMessage() . ' - ' . $resultUrl,
             $e->getErrorCode(),
             ['checkout' => $e->getLogContext()],
             $e->getHttpCode()
