@@ -37,8 +37,8 @@ try {
     }
 
     $resultUrl = $request->request->get('successRedirectUrl') ?? $request->request->get('resultUrl');
-    if (empty($resultUrl)) {
-        return errorResponse('Passed invalid resultUrl', ErrorCodes::CONNECTOR_INVALID_REQUEST);
+    if (empty($resultUrl2)) {
+        return errorResponse('Passed invalid resultUrl: ' . $resultUrl, ErrorCodes::CONNECTOR_INVALID_REQUEST);
     }
 
     $shopConfig = $request->request->get('shopConfig');
@@ -72,7 +72,7 @@ try {
         );
 
         return errorResponse(
-            $e->getMessage() . ' - ' . $resultUrl,
+            $e->getMessage(),
             $e->getErrorCode(),
             ['checkout' => $e->getLogContext()],
             $e->getHttpCode()
@@ -82,7 +82,7 @@ try {
     $status = $stateMap[strtoupper($response['status'])] ?? ConstantBag::STATUS_PENDING;
     if ($status === ConstantBag::STATUS_FAIL || empty($response['id'])) {
         $code = $response['status_code'] ?? $response['status_code'] ?? ErrorCodes::SERVER_ERROR;
-        $msg = ErrorCodes::postProcessErrorMessage($code, $response['status_detail'] ?? 'Invalid response'). ' - ' . $resultUrl;
+        $msg = ErrorCodes::postProcessErrorMessage($code, $response['status_detail'] ?? 'Invalid response');
 
         writeError($msg, ['response' => $response]);
 
