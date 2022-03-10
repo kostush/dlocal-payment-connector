@@ -33,11 +33,12 @@ $requestContext = [
 
 if (isset($routes[$url])) {
     $currentRoute = $routes[$url]['script'];
-    writeLog('general', $requestContext);
+    writeLog('GENERAL', $requestContext);
 
     $response = include_once $currentRoute;
 
     if ($response instanceof Response) {
+        writeLog('FINISH', [$response->getContent()]);
         $response->send();
         exit;
     }
@@ -45,8 +46,8 @@ if (isset($routes[$url])) {
     return;
 }
 
-$requestContext['message'] = "Page {$url} not found";
-writeLog('general', $requestContext);
-$response = errorResponse("Page {$url} not found", 404, [], Response::HTTP_NOT_FOUND);
+$message = "Page {$url} not found";
+writeError($message, $requestContext);
+$response = errorResponse($message, 404, [], Response::HTTP_NOT_FOUND);
 $response->send();
 exit;

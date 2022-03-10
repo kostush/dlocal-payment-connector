@@ -2,9 +2,7 @@
 
 namespace Lib;
 
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\RequestOptions;
+use GuzzleHttp\{Client, Exception\RequestException, RequestOptions};
 use JsonException;
 use Throwable;
 
@@ -15,17 +13,12 @@ use Throwable;
 class EngineClient
 {
     /**
-     * @var \GuzzleHttp\Client
+     * @var Client
      */
-    private $client;
+    private Client $client;
 
     /**
-     * User agent.
-     */
-    private const USER_AGENT = 'PayOp dLocal connector';
-
-    /**
-     * @return \Lib\EngineClient
+     * @return EngineClient
      */
     public static function create() : EngineClient
     {
@@ -51,17 +44,11 @@ class EngineClient
      */
     public function updateStatus(array $request, bool $force) : array
     {
-        $response = $this->client->post(
+        return $this->sendRequest(
             $force ? '/v1/checkout/operate-force' : '/v1/checkout/operate',
-            [
-                RequestOptions::HEADERS => [
-                    'User-Agent' => self::USER_AGENT,
-                ],
-                RequestOptions::JSON    => $request
-            ]
+            $request,
+            10
         );
-
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -69,77 +56,63 @@ class EngineClient
      * @param array $data
      *
      * @return array
-     *
-     * @throws RequestException
-     * @throws Throwable
+     * @throws \JsonException
      */
     public function updateAccessData(string $txid, array $data) : array
     {
-        $response = $this->client->post('/v1/checkout/tx/access-data/update', [
-            RequestOptions::HEADERS => [
-                'User-Agent' => self::USER_AGENT,
-            ],
-            RequestOptions::JSON => [
+        return $this->sendRequest(
+            '/v1/checkout/tx/access-data/update',
+            [
                 'transactionIdentifier' => $txid,
                 'data' => $data,
             ]
-        ]);
-
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        );
     }
 
     /**
      * Reject refund.
      *
-     * @param string $refundId
+     * @param string $pid
      * @param string $txid
      * @param string $error
      * @param array $extraData
      *
      * @return array
-     * @throws JsonException
+     * @throws \JsonException
      */
-    public function rejectRefund(string $refundId, string $txid, string $error, array $extraData) : array
+    public function rejectRefund(string $pid, string $txid, string $error, array $extraData) : array
     {
-        $response = $this->client->post('/v1/webhooks/refunds/rejected', [
-            RequestOptions::HEADERS => [
-                'User-Agent' => self::USER_AGENT,
-            ],
-            RequestOptions::JSON => [
-                'pid' => $refundId,
+        return $this->sendRequest(
+            '/v1/webhooks/refunds/rejected',
+            [
+                'pid' => $pid,
                 'srcTxId' => $txid,
                 'extraData' => $extraData,
                 'message' => $error,
-            ],
-        ]);
-
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+            ]
+        );
     }
 
     /**
      * Accept refund.
      *
-     * @param string $refundId
+     * @param string $pid
      * @param string $txid
      * @param array $extraData
      *
      * @return array
-     * @throws JsonException
+     * @throws \JsonException
      */
-    public function acceptRefund(string $refundId, string $txid, array $extraData) : array
+    public function acceptRefund(string $pid, string $txid, array $extraData) : array
     {
-        $response = $this->client->post('/v1/webhooks/refunds/accepted', [
-            RequestOptions::HEADERS => [
-                'User-Agent' => self::USER_AGENT,
-            ],
-            RequestOptions::JSON => [
-                'pid' => $refundId,
+        return $this->sendRequest(
+            '/v1/webhooks/refunds/accepted',
+            [
+                'pid' => $pid,
                 'srcTxId' => $txid,
                 'extraData' => $extraData,
-            ],
-        ]);
-
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+            ]
+        );
     }
 
     /**
@@ -152,11 +125,8 @@ class EngineClient
      */
     public function getTransactionInfoByPid(string $pid) : array
     {
-        $response = $this->client->get("/v1/transactions/{$pid}/payment-info");
-
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+        return $this->sendRequest("/v1/transactions/{$pid}/payment-info");
     }
-
 
     /**
      * @param string $txid
@@ -166,8 +136,44 @@ class EngineClient
      */
     public function getTransactionInfo(string $txid) : array
     {
-        $response = $this->client->get("/v1/transactions/{$txid}/payment-info");
+        return $this->sendRequest("/v1/transactions/{$txid}/payment-info");
+    }
 
-        return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    /**
+     * @param string $uri
+     * @param array $requestData
+     * @param int $countAttempts
+     *
+     * @return array
+     * @throws \JsonException
+     */
+    private function sendRequest(string $uri, array $requestData = [], int $countAttempts = 1) : array
+    {
+        $requestOptions = [
+            RequestOptions::HEADERS => [
+                'User-Agent' => 'dLocal connector',
+            ],
+        ];
+        if ($requestData) {
+            $requestOptions[RequestOptions::JSON] = $requestData;
+        }
+        $attempt = 1;
+
+        do {
+            try {
+                $response = $requestData
+                    ? $this->client->post($uri, $requestOptions)
+                    : $this->client->get($uri, $requestOptions);
+
+                return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+            } catch (RequestException $e) {
+                if ($attempt < $countAttempts) {
+                    writeError('sendRequest ' . $uri . ' attempt ' . $attempt, $requestOptions);
+                    sleep(2);
+                }
+            }
+        } while ($attempt++ < $countAttempts);
+
+        throw $e;
     }
 }
