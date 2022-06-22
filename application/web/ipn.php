@@ -160,6 +160,8 @@ try {
         'transactionIdentifier' => $txid,
         'status' => $status,
         'message' => $message,
+        'amount' => $request->request->get('amount'),
+        'currency' => $request->request->get('currency'),
     ];
 
     try {
