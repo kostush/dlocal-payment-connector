@@ -191,7 +191,7 @@ function logger() : LoggerInterface
     ]);
     $formatter = new SensitiveDataFormatter($sanitizer);
     $handler->setFormatter($formatter);
-    $logger = new Logger('flocash');
+    $logger = new Logger('dlocal');
     $logger->pushHandler($handler);
 
     return $logger;

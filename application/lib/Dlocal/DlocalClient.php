@@ -184,6 +184,7 @@ class DlocalClient
         'dlocal_bank_transfer_mobile_money_ghana' => 'MW',
         'dlocal_bank_transfer_mobile_money_senegal' => 'MW',
         'dlocal_bank_transfer_banco_nacional_de_bolivia_bolivia' => 'IO',
+        'dlocal_cards_local_visa_indonesia' => 'VI',
     ];
 
     /**
@@ -280,7 +281,7 @@ class DlocalClient
             ],
             'description' => 'Order #' . $order['id'],
             'payment_method_flow' => $card ? 'DIRECT' : 'REDIRECT',
-            'payment_method_id' => $paymentMethod['payment_method_id'] ?? static::PM_MAP[$paymentMethodName] ?? '',
+            'payment_method_id' => $paymentMethod['config']['payment_method_id'] ?? static::PM_MAP[$paymentMethodName] ?? '',
         ];
 
         if (
