@@ -4,10 +4,9 @@ use Lib\EngineClient;
 use Lib\Dlocal\DlocalClient;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
+use Payop\Logger\{SensitiveDataFormatter, SensitiveDataSanitizer};
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\{JsonResponse, Request, Response};
 
 /**
  * @param string $message
@@ -54,7 +53,7 @@ function bodyResponse(array $body, int $httpCode = Response::HTTP_OK) : JsonResp
  * @param      $url
  * @param bool $permanent
  */
-function redirect($url, $permanent = false)
+function redirect($url, bool $permanent = false)
 {
     header('Location: '.$url, true, $permanent ? 301 : 302);
     exit();
@@ -67,11 +66,14 @@ function redirect($url, $permanent = false)
  */
 function writeLog(string $name, array $context, string $_txid = null) : void
 {
-    global $currentRoute, $txid;
+    global $currentRoute, $txid, $refundId;
 
     $_txid ??= $txid;
     if ($_txid) {
         $name = '[TXID:' . $_txid . '] ' . $name;
+    }
+    if (!empty($refundId)) {
+        $name = '[REFUNDID:' . $refundId . '] ' . $name;
     }
 
     if (environment() !== 'dev') {
@@ -79,9 +81,8 @@ function writeLog(string $name, array $context, string $_txid = null) : void
 
         try {
             \logger()->debug($name, $context);
-        } catch (Exception $e) {
-        }
-    } elseif (PHP_SAPI !== 'cli') {
+        } catch (Exception $e) {}
+    } elseif (getenv('DEBUG_MODE')) {
         var_dump($name, $context);
     }
 }
@@ -93,17 +94,19 @@ function writeLog(string $name, array $context, string $_txid = null) : void
  */
 function writeError(string $name, array $context, string $_txid = null) : void
 {
-    global $currentRoute, $txid;
+    global $currentRoute, $txid, $refundId;
 
     $_txid ??= $txid;
     if ($_txid) {
         $name = '[TXID:' . $_txid . '] ' . $name;
     }
+    if (!empty($refundId)) {
+        $name = '[REFUNDID:' . $refundId . '] ' . $name;
+    }
     $name = '[' . strtoupper($currentRoute) . '] ' . $name;
     try {
         \logger()->error($name, $context);
-    } catch (Exception $e) {
-    }
+    } catch (Exception $w) {}
 }
 
 /**
@@ -174,7 +177,21 @@ function getLoggingLevel() : int
 function logger() : LoggerInterface
 {
     $handler = new StreamHandler('php://stdout', getLoggingLevel());
-    $logger = new Logger('dlocal');
+    $sanitizer = new SensitiveDataSanitizer([
+        'pan',
+        'PAN',
+        'cvv',
+        'cvv2',
+        'CVV2',
+        'cvc',
+        'pin',
+        'card_number',
+        'csc',
+        'API_SECRET_KEY',
+    ]);
+    $formatter = new SensitiveDataFormatter($sanitizer);
+    $handler->setFormatter($formatter);
+    $logger = new Logger('flocash');
     $logger->pushHandler($handler);
 
     return $logger;

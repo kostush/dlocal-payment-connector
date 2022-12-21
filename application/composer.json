@@ -2,6 +2,12 @@
     "name": "paydo/dlocal",
     "type": "project",
     "license": "proprietary",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://gitlab+deploy-token-45:-iveinzjSrcEcHucvVXh@gitlabhq.paydo.com/lib/logger.git"
+        }
+    ],
     "autoload": {
         "files": [
         ],
@@ -14,9 +20,13 @@
         "ext-json": "*",
         "ext-curl": "*",
         "ext-openssl": "*",
-        "guzzlehttp/guzzle": "^6.3",
-        "symfony/http-foundation": "^4.3",
-        "monolog/monolog": "^1.24"
+        "ext-libxml": "*",
+        "ext-simplexml": "*",
+        "ext-pdo": "*",
+        "guzzlehttp/guzzle": "^6.5",
+        "symfony/http-foundation": "^5.1",
+        "monolog/monolog": "^2.1",
+        "lib/logger": "^1.0"
     },
     "require-dev": {
         "roave/security-advisories": "dev-master"
