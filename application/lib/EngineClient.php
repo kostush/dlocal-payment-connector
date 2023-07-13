@@ -173,6 +173,7 @@ class EngineClient
                         [
                             'request' => $requestOptions,
                             'response' => $e->getResponse()->getBody()->getContents(),
+                            'message' => $e->getMessage(),
                         ]
 
                     );
