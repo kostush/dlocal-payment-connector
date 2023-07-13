@@ -20,7 +20,7 @@ class EngineClient
     /**
      * @return EngineClient
      */
-    public static function create() : EngineClient
+    public static function create(): EngineClient
     {
         return new self(getenv('ENGINE_BASE_URI'));
     }
@@ -42,7 +42,7 @@ class EngineClient
      * @throws RequestException
      * @throws Throwable
      */
-    public function updateStatus(array $request, bool $force) : array
+    public function updateStatus(array $request, bool $force): array
     {
         return $this->sendRequest(
             $force ? '/v1/checkout/operate-force' : '/v1/checkout/operate',
@@ -58,7 +58,7 @@ class EngineClient
      * @return array
      * @throws \JsonException
      */
-    public function updateAccessData(string $txid, array $data) : array
+    public function updateAccessData(string $txid, array $data): array
     {
         return $this->sendRequest(
             '/v1/checkout/tx/access-data/update',
@@ -80,7 +80,7 @@ class EngineClient
      * @return array
      * @throws \JsonException
      */
-    public function rejectRefund(string $pid, string $txid, string $error, array $extraData) : array
+    public function rejectRefund(string $pid, string $txid, string $error, array $extraData): array
     {
         return $this->sendRequest(
             '/v1/webhooks/refunds/rejected',
@@ -103,7 +103,7 @@ class EngineClient
      * @return array
      * @throws \JsonException
      */
-    public function acceptRefund(string $pid, string $txid, array $extraData) : array
+    public function acceptRefund(string $pid, string $txid, array $extraData): array
     {
         return $this->sendRequest(
             '/v1/webhooks/refunds/accepted',
@@ -123,7 +123,7 @@ class EngineClient
      * @throws RequestException
      * @throws Throwable
      */
-    public function getTransactionInfoByPid(string $pid) : array
+    public function getTransactionInfoByPid(string $pid): array
     {
         return $this->sendRequest("/v1/transactions/{$pid}/payment-info");
     }
@@ -134,7 +134,7 @@ class EngineClient
      * @return array
      * @throws JsonException
      */
-    public function getTransactionInfo(string $txid) : array
+    public function getTransactionInfo(string $txid): array
     {
         return $this->sendRequest("/v1/transactions/{$txid}/payment-info");
     }
@@ -147,7 +147,7 @@ class EngineClient
      * @return array
      * @throws \JsonException
      */
-    private function sendRequest(string $uri, array $requestData = [], int $countAttempts = 1) : array
+    private function sendRequest(string $uri, array $requestData = [], int $countAttempts = 1): array
     {
         $requestOptions = [
             RequestOptions::HEADERS => [
@@ -168,7 +168,14 @@ class EngineClient
                 return json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
             } catch (RequestException $e) {
                 if ($attempt < $countAttempts) {
-                    writeError('sendRequest ' . $uri . ' attempt ' . $attempt, $requestOptions);
+                    writeError(
+                        'sendRequest ' . $uri . ' attempt ' . $attempt,
+                        [
+                            'request' => $requestOptions,
+                            'response' => $e->getResponse()->getBody()->getContents(),
+                        ]
+
+                    );
                     sleep(2);
                 }
             }
