@@ -1,7 +1,7 @@
 <?php
 
 use GuzzleHttp\Exception\RequestException;
-use Lib\ErrorCodes;
+use Lib\{ConstantBag, ErrorCodes};
 use Symfony\Component\HttpFoundation\{Request, Response};
 
 /**
@@ -63,7 +63,7 @@ try {
         string $txid,
         array $requestContext,
         string $msgTpl
-    ) : string {
+    ): string {
         $response = [];
         $message = $e->getMessage();
         if ($e->hasResponse()) {
@@ -136,7 +136,8 @@ try {
     }
 
     $signature2 = dlocalClient($payInfoData['shopConfig'])
-        ->getSignature($request->headers->get('x-date'), $request->getContent());
+        ->getSignature($request->headers->get('x-date'), $request->getContent())
+    ;
     $signatureChecked = $paramsSignature[SIGNATURE_DIGEST] === $signature2;
 
     if (!$signatureChecked) {
@@ -153,49 +154,53 @@ try {
         return errorResponse($msg, ErrorCodes::NOTIFICATION_INVALID_REQUEST);
     }
 
-    $message = $request->request->get('status_detail');
+    if (
+        $status === ConstantBag::STATUS_FAIL
+        || $status === ConstantBag::STATUS_SUCCESS
+    ) {
+        $message = $request->request->get('status_detail');
 
-    // build request to engine
-    $engineRequest = [
-        'transactionIdentifier' => $txid,
-        'status' => $status,
-        'message' => $message,
-        'amount' => $request->request->get('amount'),
-        'currency' => $request->request->get('currency'),
-    ];
-
-    try {
-        $response = engineClient()->updateStatus($engineRequest, true);
-    } catch (RequestException $e) {
-        $response = [];
-        $message = $e->getMessage();
-        if ($e->hasResponse()) {
-            $response = json_decode($e->getResponse()->getBody()->getContents(), true);
-            $message = $response['message'] ?? $e->getMessage();
-        }
-        $context = [
-            'request' => $engineRequest,
-            'response' => $response,
-            'error' => $e->getMessage(),
+        // build request to engine
+        $engineRequest = [
+            'transactionIdentifier' => $txid,
+            'status' => $status,
+            'message' => $message,
+            'amount' => $request->request->get('amount'),
+            'currency' => $request->request->get('currency'),
         ];
 
-        writeError($message, $context);
+        try {
+            $response = engineClient()->updateStatus($engineRequest, true);
+        } catch (RequestException $e) {
+            $response = [];
+            $message = $e->getMessage();
+            if ($e->hasResponse()) {
+                $response = json_decode($e->getResponse()->getBody()->getContents(), true);
+                $message = $response['message'] ?? $e->getMessage();
+            }
+            $context = [
+                'request' => $engineRequest,
+                'response' => $response,
+                'error' => $e->getMessage(),
+            ];
 
-        $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
+            writeError($message, $context);
 
-        return $response->send();
-    } catch (Throwable $e) {
-        $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
-        writeError($e->getMessage(), $context);
+            $response = new Response($message, Response::HTTP_UNPROCESSABLE_ENTITY);
 
-        $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            return $response->send();
+        } catch (Throwable $e) {
+            $context = ['request' => $engineRequest, 'error' => $e->getMessage()];
+            writeError($e->getMessage(), $context);
 
-        return $response->send();
+            $response = new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+
+            return $response->send();
+        }
+
+        $context = ['request' => $engineRequest, 'response' => $response];
+        writeLog('engine_response', $context);
     }
-
-    $context = ['request' => $engineRequest, 'response' => $response];
-    writeLog('engine_response', $context);
-
     $response = new Response('RECEIVED OK');
 
     return $response->send();
