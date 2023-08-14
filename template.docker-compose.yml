@@ -38,8 +38,9 @@ services:
             GID_VAR: {{ GID_VALUE }}
             COLUMNS: "`tput cols`"
             LINES: "`tput lines`"
-            XDEBUG_CONFIG: remote_host=10.254.254.254
-            PHP_IDE_CONFIG: serverName=_
+            XDEBUG_MODE: ${XDEBUG_MODE}
+            XDEBUG_CONFIG: remote_host=${LOOPBACK_IP}
+            PHP_IDE_CONFIG: serverName=${PHPSTORM_SERVER_NAME}
         expose:
             - "9000"
         volumes:
