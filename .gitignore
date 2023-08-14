@@ -7,3 +7,4 @@ application/.env
 /application/logs/*
 !/application/logs/.empty
 docker-compose.yml
+docker-compose.override.yml
