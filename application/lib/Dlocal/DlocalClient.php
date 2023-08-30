@@ -233,7 +233,7 @@ class DlocalClient
     /**
      * @return array
      */
-    public function getLastRequest() : array
+    public function getLastRequest(): array
     {
         return $this->lastRequest ?? [];
     }
@@ -241,7 +241,7 @@ class DlocalClient
     /**
      * @param array $lastRequest
      */
-    public function setLastRequest(array $lastRequest) : void
+    public function setLastRequest(array $lastRequest): void
     {
         $this->lastRequest = $lastRequest;
     }
@@ -265,8 +265,9 @@ class DlocalClient
         array $card,
         array $paymentMethod,
         string $resultUrl
-    ) : array {
-        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', '_new_log_checkout', ' '], ['', '', ''], $paymentMethod['name']);
+    ): array {
+        $paymentMethodName = str_replace(['_top_up', '_paydo_wallet', '_new_log_checkout', ' '], ['', '', ''],
+            $paymentMethod['name']);
         $requestData = [
             'amount' => $order['amount'],
             'currency' => $order['currency'],
@@ -278,6 +279,7 @@ class DlocalClient
                 'name' => $customer['name'] ?? '',
                 'email' => $customer['email'] ?? '',
                 'document' => $customer['document'] ?? '',
+                'phone' => $customer['phone'] ?? '',
             ],
             'description' => 'Order #' . $order['id'],
             'payment_method_flow' => $card ? 'DIRECT' : 'REDIRECT',
@@ -321,7 +323,7 @@ class DlocalClient
      *
      * @throws DlocalClientException
      */
-    public function getInvoiceStatus(string $invoiceId) : array
+    public function getInvoiceStatus(string $invoiceId): array
     {
         $response = $this->sendRequest('payments/' . $invoiceId);
         writeLog('getInvoiceStatus response', $response);
@@ -335,7 +337,7 @@ class DlocalClient
      *
      * @return string
      */
-    public function getSignature(string $dateTime, $data) : string
+    public function getSignature(string $dateTime, $data): string
     {
         if (empty($data)) {
             $data = '';
@@ -358,7 +360,7 @@ class DlocalClient
      *
      * @throws DlocalClientException
      */
-    public function sendRequest(string $path, array $data = []) : array
+    public function sendRequest(string $path, array $data = []): array
     {
         $logContext = ['payment_request' => $data];
 
@@ -418,8 +420,13 @@ class DlocalClient
      *
      * @throws DlocalClientException
      */
-    public function createRefund(string $invoiceId, float $amount, string $currency, string $refundId, ?string $type) : array
-    {
+    public function createRefund(
+        string $invoiceId,
+        float $amount,
+        string $currency,
+        string $refundId,
+        ?string $type
+    ): array {
         $logContext = ['invoiceId' => $invoiceId, 'amount' => $amount, 'currency' => $currency];
         $invoice = $this->getInvoiceStatus($invoiceId);
         $logContext['invoice'] = $invoice;
@@ -453,7 +460,7 @@ class DlocalClient
      *
      * @throws DlocalClientException
      */
-    private function validateRefundInvoice(array $invoice, int $amount, string $currency, array $logContext) : void
+    private function validateRefundInvoice(array $invoice, int $amount, string $currency, array $logContext): void
     {
         if ($invoice['status'] !== ConstantBag::DLOCAL_STATUS_PAID) {
             throw new DlocalClientException(
@@ -492,7 +499,7 @@ class DlocalClient
     private function handleRequestException(
         RequestException $requestException,
         array $logContext
-    ) : DlocalClientException {
+    ): DlocalClientException {
         $response = $requestException->getResponse();
         $message = 'Unable to create or process payment';
         $code = ErrorCodes::CONNECTOR_UNPROCESSABLE_REQUEST;
