@@ -12,6 +12,8 @@ COPY --chown=www-data:www-data . /var/www/dlocal
 
 WORKDIR /var/www/dlocal
 
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
 RUN composer install --no-scripts --no-interaction --optimize-autoloader --no-dev
 RUN ln -fs /usr/share/zoneinfo/UTC /etc/localtime && dpkg-reconfigure -f noninteractive tzdata
 
