@@ -14,7 +14,7 @@ WORKDIR /var/www/dlocal
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN composer install --no-scripts --no-interaction --optimize-autoloader --no-dev
-RUN chmod +x /var/www/openpayd/bin/console
+RUN chmod +x /var/www/dlocal/bin/console
 RUN ln -fs /usr/share/zoneinfo/UTC /etc/localtime && dpkg-reconfigure -f noninteractive tzdata
 
 
