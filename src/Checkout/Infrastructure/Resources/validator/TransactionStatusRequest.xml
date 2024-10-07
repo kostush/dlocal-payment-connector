@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<constraint-mapping xmlns="http://symfony.com/schema/dic/constraint-mapping"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://symfony.com/schema/dic/constraint-mapping
+                    https://symfony.com/schema/dic/constraint-mapping/constraint-mapping-2.8.xsd">
+    <class name="Checkout\Infrastructure\Dto\TransactionStatus\TransactionStatusRequest">
+        <property name="pid">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">string</option>
+            </constraint>
+        </property>
+        <property name="shopConfig">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">array</option>
+            </constraint>
+        </property>
+    </class>
+</constraint-mapping>

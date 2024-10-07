@@ -1,0 +1,12 @@
+monolog:
+    channels:
+        - 'deprecation'
+    handlers:
+        main:
+            type: stream
+            path: "%kernel.logs_dir%/%kernel.environment%.log"
+            level: info
+            formatter: 'ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessAwareFormatter'
+            channels: ['!deprecation']
+
+

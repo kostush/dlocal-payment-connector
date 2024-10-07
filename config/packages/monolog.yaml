@@ -1,0 +1,2 @@
+monolog:
+    channels: ['event.domain', 'event.app']

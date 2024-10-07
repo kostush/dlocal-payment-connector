@@ -1,0 +1,51 @@
+image: 211725788353.dkr.ecr.eu-west-1.amazonaws.com/paydo-main:php8.1.2-fpm
+
+services:
+  -   name: postgres:12
+      alias: db
+
+variables:
+  POSTGRES_DB: dlocal_test
+  POSTGRES_USER: test
+  POSTGRES_PASSWORD: test
+
+cache:
+  paths:
+    - cache/composer
+
+.before_script_template:
+  before_script:
+    - apt-get update && apt-get install -y libxml2-dev
+
+  #  - bash ./tests/docker/docker_install.sh > /dev/null
+   # - cp tests/docker/php.ini /usr/local/etc/php/conf.d/tests.ini
+    - composer config cache-files-dir cache/composer
+    - composer install --no-scripts --no-interaction --optimize-autoloader
+
+stages:
+  - cs
+  - test
+
+CS:
+  extends: .before_script_template
+  stage: cs
+  only:
+    - merge_request
+  script:
+    - ./vendor/bin/php-cs-fixer --config=./.php-cs-fixer.dist.php fix ./src --path-mode=intersection --dry-run --diff
+    - ./vendor/bin/psalm --show-info=true ./src
+    - ./vendor/bin/phpstan analyse ./src -l 5 -c ./vendor/payment-op/coding-standards/rules/phpstan/phpstan.neon
+  allow_failure: false
+
+Run tests:
+  extends: .before_script_template
+  stage: test
+  only:
+    - merge_requests
+  script:
+    - mkdir -p /var/www/dlocal && cp * -r /var/www/dlocal
+    - export $(grep -v '^#' .env.test | xargs)
+    - cd ./tests
+    - make test-unit
+    - make test-integration
+    - make test-acceptance

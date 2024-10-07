@@ -1,0 +1,273 @@
+services:
+    Checkout\Infrastructure\Controller\:
+        resource: '%kernel.project_dir%/src/Checkout/Infrastructure/Controller'
+        public: true
+        autowire: true
+        autoconfigure: true
+        tags: [ 'controller.service_arguments' ]
+
+    Checkout\Infrastructure\DtoFactory\Checkout\CreateCheckoutRequestFactory:
+        lazy: true
+
+    Checkout\Application\DtoFactory\Checkout\CheckoutCommandFactory:
+        lazy: true
+        arguments:
+            - '@PaymentOp\Core\Application\Factory\Money\MoneyFactory'
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+            - '@Checkout\Application\DtoFactory\Checkout\CustomerFactory'
+
+    Checkout\Application\DtoFactory\Checkout\CustomerFactory:
+        lazy: true
+
+    checkout_transaction.sequence_generator:
+        class: Doctrine\ORM\Id\SequenceGenerator
+        lazy: true
+        arguments:
+            - 'checkout_transaction_id_seq'
+            - 1
+
+    Checkout\Infrastructure\Repository\Checkout\ORMCheckoutTransactionRepository:
+        lazy: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@checkout_transaction.sequence_generator'
+            - '@PaymentOp\Core\Application\Factory\Identifier\IdentifierFactory'
+
+    Checkout\Application\Factory\Checkout\CheckoutTransactionFactory:
+        lazy: true
+
+    Checkout\Application\Services\Checkout\CheckoutService:
+        lazy: true
+        arguments:
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@ConnectorCore\Application\DtoFactory\Checkout\CheckoutResponseStructureFactory'
+            - '@Checkout\Infrastructure\Repository\Checkout\ORMCheckoutTransactionRepository'
+            - '@Checkout\Application\Factory\Checkout\CheckoutTransactionFactory'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringRelationIdentifierFactory'
+            - '@Psr\Log\LoggerInterface'
+            - '@Checkout\Application\Services\ApiClient\CheckoutStatusConverter'
+
+
+    ConnectorCore\Application\DtoFactory\Ipn\CreateIpnCommandFactory:
+        lazy: true
+
+    ipn.sequence_generator:
+        class: Doctrine\ORM\Id\SequenceGenerator
+        lazy: true
+        arguments:
+            - 'ipn_id_seq'
+            - 1
+
+    ConnectorCore\Infrastructure\Repository\Ipn\IpnRepository:
+        lazy: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@ipn.sequence_generator'
+            - '@PaymentOp\Core\Application\Factory\Identifier\IdentifierFactory'
+
+    ConnectorCore\Application\Services\Ipn\IpnLogService:
+        lazy: true
+        arguments:
+            - { }
+            - '@Psr\Log\LoggerInterface'
+            - '@ConnectorCore\Application\Normalizer\ExceptionLogNormalizer'
+
+
+    ConnectorCore\Application\Factory\Ipn\IpnFactory: ~
+
+    ConnectorCore\Application\DtoFactory\Ipn\IpnResultFactory:
+        lazy: true
+
+    ConnectorCore\Application\Services\Ipn\IpnSenderService:
+        lazy: true
+        arguments:
+            - '@guzzle_client.engine'
+            - '@ConnectorCore\Application\DtoFactory\Ipn\IpnResultFactory'
+            - '@Psr\Log\LoggerInterface'
+
+    ConnectorCore\Application\Services\Ipn\IpnCommandService:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\Repository\Ipn\IpnRepository'
+            - '@ConnectorCore\Application\Factory\Ipn\IpnFactory'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@ConnectorCore\Application\Services\Ipn\IpnSenderService'
+            - '@Psr\Log\LoggerInterface'
+            - '@ConnectorCore\Domain\EventDispatcher\EventDispatcher'
+            - '@ConnectorCore\Application\Services\Ipn\IpnLogService'
+            - '@ConnectorCore\Application\Normalizer\ExceptionLogNormalizer'
+
+    Checkout\Infrastructure\DtoFactory\Ipn\IpnRequestFactory:
+        lazy: true
+
+    Checkout\Application\EventListener\Checkout\CheckoutTransactionStatusChangedToFinishEventListener:
+        lazy: true
+        arguments:
+            - '@Checkout\Infrastructure\Repository\Checkout\ORMCheckoutTransactionRepository'
+            - '@ConnectorCore\Application\DtoFactory\Ipn\CreateIpnCommandFactory'
+            - '@ConnectorCore\Application\Services\Ipn\IpnCommandService'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory'
+            - '@ConnectorCore\Infrastructure\Repository\Ipn\IpnRepository'
+            - '@Psr\Log\LoggerInterface'
+            - '%env(ENGINE_BASE_URI)%'
+        tags:
+            - { name: kernel.event_listener, event: domain.checkout-transaction.status-changed.event, method: 'onCheckoutTransactionStatusChanged' }
+
+
+    Checkout\Application\Services\Checkout\UpdateCheckoutTransactionService:
+        lazy: true
+        arguments:
+            - '@Common\Infrastructure\Services\EngineClient'
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+            - '@Checkout\Application\Services\ApiClient\CheckoutStatusConverter'
+            - '@Checkout\Infrastructure\Repository\Checkout\ORMCheckoutTransactionRepository'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringRelationIdentifierFactory'
+            - '@ConnectorCore\Domain\EventDispatcher\EventDispatcher'
+            - '@Psr\Log\LoggerInterface'
+            - '@Checkout\Application\Factory\Checkout\CheckoutTransactionFactory'
+
+
+    Checkout\Application\DtoFactory\Checkout\UpdateCheckoutTransactionCommandFactory:
+        lazy: true
+
+
+    Checkout\Application\Services\ApiClient\CheckoutStatusConverter:
+        lazy: true
+        arguments:
+            - '@Psr\Log\LoggerInterface'
+
+    Checkout\Application\Services\ApiClient\RefundStatusConverter:
+        lazy: true
+        arguments:
+            - '@Psr\Log\LoggerInterface'
+
+    Checkout\Application\Services\ApiClient\PaymentMethodConverter:
+        lazy: true
+        arguments:
+            - '@Psr\Log\LoggerInterface'
+
+    Checkout\Application\DtoFactory\Polling\PollingCommandFactory:
+        lazy: true
+        arguments:
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+
+
+    Checkout\Application\Services\Polling\PollingService:
+        lazy: true
+        arguments:
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@Checkout\Application\Services\ApiClient\CheckoutStatusConverter'
+            - '@Checkout\Infrastructure\Repository\Checkout\ORMCheckoutTransactionRepository'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@ConnectorCore\Application\DtoFactory\Checkout\PollingResponseStructureFactory'
+            - '@Psr\Log\LoggerInterface'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringRelationIdentifierFactory'
+            - '@ConnectorCore\Domain\EventDispatcher\EventDispatcher'
+
+    ConnectorCore\Infrastructure\Command\SendIpnCommand:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Application\Services\Ipn\IpnCommandService'
+            - '@Psr\Log\LoggerInterface'
+            - '@ConnectorCore\Application\Normalizer\ExceptionLogNormalizer'
+        tags:
+            - { name: 'console.command' }
+
+    Checkout\Infrastructure\DtoFactory\Refund\CreateRefundRequestFactory:
+        lazy: true
+
+    Checkout\Application\Services\Refund\RefundService:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Application\DtoFactory\Checkout\RefundResponseStructureFactory'
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory'
+            - '@Checkout\Infrastructure\Repository\Refund\ORMRefundTransactionRepository'
+            - '@Checkout\Application\Factory\Refund\RefundTransactionFactory'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@Psr\Log\LoggerInterface'
+            - '@Checkout\Application\Services\ApiClient\RefundStatusConverter'
+
+    Checkout\Application\Services\Refund\UpdateRefundTransactionService:
+        lazy: true
+        arguments:
+            - '@Common\Infrastructure\Services\EngineClient'
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+            - '@Checkout\Application\Services\ApiClient\RefundStatusConverter'
+            - '@Checkout\Infrastructure\Repository\Refund\ORMRefundTransactionRepository'
+            - '@PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory'
+            - '@ConnectorCore\Domain\EventDispatcher\EventDispatcher'
+            - '@Psr\Log\LoggerInterface'
+
+    Checkout\Application\Services\Refund\RefundStrategy:
+        lazy: true
+        arguments:
+            - '@Checkout\Application\DtoFactory\Refund\CreateRefundCommandFactory'
+            - '@Checkout\Application\Services\Refund\RefundService'
+        tags:
+            - { name: 'checkout.refund_strategy' }
+
+    Checkout\Infrastructure\Repository\Refund\ORMRefundTransactionRepository:
+        lazy: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@checkout_transaction.sequence_generator'
+            - '@PaymentOp\Core\Application\Factory\Identifier\IdentifierFactory'
+
+    Checkout\Application\Factory\Refund\RefundTransactionFactory:
+        lazy: true
+
+    Checkout\Application\DtoFactory\Refund\CreateRefundCommandFactory:
+        lazy: true
+        arguments:
+            - '@PaymentOp\Core\Application\Factory\Money\MoneyFactory'
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+
+    Checkout\Infrastructure\DtoFactory\Refund\RefundIpnRequestFactory:
+        lazy: true
+
+    Checkout\Application\DtoFactory\Refund\RefundIpnCommandFactory:
+        lazy: true
+
+    Checkout\Application\EventListener\Refund\RefundTransactionStatusChangedToFinishEventListener:
+        lazy: true
+        arguments:
+            - '@Checkout\Infrastructure\Repository\Refund\ORMRefundTransactionRepository'
+            - '@ConnectorCore\Application\DtoFactory\Ipn\CreateIpnCommandFactory'
+            - '@ConnectorCore\Application\Services\Ipn\IpnCommandService'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory'
+            - '@ConnectorCore\Infrastructure\Repository\Ipn\IpnRepository'
+            - '@Psr\Log\LoggerInterface'
+            - '%env(ENGINE_BASE_URI)%'
+            - '%env(PRODUCT_NAME)%'
+        tags:
+            - { name: kernel.event_listener, event: domain.refund-transaction.status-changed.event, method:
+              'onRefundTransactionStatusChanged' }
+
+    Checkout\Infrastructure\DtoFactory\TransactionStatus\TransactionStatusRequestFactory:
+        lazy: true
+
+    Checkout\Application\DtoFactory\TransactionStatus\TransactionStatusQueryFactory:
+        lazy: true
+        arguments:
+            - '@Common\Application\DtoFactory\ApiClient\CredentialsFactory'
+
+    Checkout\Application\DtoFactory\TransactionStatus\TransactionStatusResponseFactory:
+        lazy: true
+
+    Checkout\Application\Services\TransactionStatus\TransactionStatusService:
+        lazy: true
+        arguments:
+            - '@Common\Infrastructure\Factory\ProviderClientFactory'
+            - '@Checkout\Application\Services\ApiClient\CheckoutStatusConverter'
+            - '@Checkout\Application\DtoFactory\TransactionStatus\TransactionStatusResponseFactory'
+            - '@Psr\Log\LoggerInterface'
+
+    Checkout\Application\Normalizer\TransactionStatusResponseStructureNormalizer:
+        lazy: true
+

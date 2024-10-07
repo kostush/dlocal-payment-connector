@@ -1,0 +1,22 @@
+# For STAGE and PROD all connectors using one host,
+# but different base path (/rietumu, /dlocal ...).
+# Below config making same route as above, but with base path /dlocal
+checkout:
+    resource: '@CheckoutBundle/Infrastructure/Controller'
+    type: annotation
+
+checkout_base_path:
+    resource: '@CheckoutBundle/Infrastructure/Controller'
+    type: annotation
+    prefix: '/dlocal'
+    name_prefix: base_path
+
+common:
+    resource: '@CommonBundle/Infrastructure/Controller'
+    type: annotation
+
+common_base_path:
+    resource: '@CommonBundle/Infrastructure/Controller'
+    type: annotation
+    prefix: '/dlocal'
+    name_prefix: base_path

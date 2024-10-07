@@ -1,0 +1,62 @@
+doctrine:
+    dbal:
+        default_connection: default
+        connections:
+            default:
+                driver: pdo_pgsql
+                host: '%env(COMMAND_DATABASE_HOST)%'
+                port: '%env(COMMAND_DATABASE_PORT)%'
+                dbname: '%env(COMMAND_DATABASE_NAME)%'
+                user: '%env(COMMAND_DATABASE_USER)%'
+                password: '%env(COMMAND_DATABASE_PASSWORD)%'
+                charset: UTF8
+                logging: '%kernel.debug%'
+                server_version: '12.0'
+    orm:
+        auto_generate_proxy_classes: '%kernel.debug%'
+        default_entity_manager: default
+        entity_managers:
+            default:
+                connection: default
+                auto_mapping: false
+                mappings:
+                    PaymentOpCore:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/payment-op/core/src/Infrastructure/Persistence/Resources/Doctrine'
+                        prefix: PaymentOp\Core\Domain\Model
+                        is_bundle: false
+                    PaymentOpCoreBundleIdentifiers:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/payment-op/core/src/Infrastructure/Persistence/Resources/Doctrine/Identifier'
+                        prefix: PaymentOp\Core\Domain\Model\Identifier
+                        is_bundle: false
+                    PaymentOpCoreBundleProjector:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/payment-op/core/src/Infrastructure/Persistence/Resources/Doctrine/Projector'
+                        prefix: PaymentOp\Core\Domain\Model\Projector
+                        is_bundle: false
+                    ConfigBundle:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/connector/connector-core/Infrastructure/Persistence/Resources/Doctrine/Config'
+                        prefix: ConnectorCore\Domain\Model\Config
+                        is_bundle: false
+                    IdempotentRequest:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/connector/connector-core/Infrastructure/Persistence/Resources/Doctrine/IdempotentRequest'
+                        prefix: ConnectorCore\Domain\Model\IdempotentRequest
+                        is_bundle: false
+                    CheckoutTransaction:
+                        type: xml
+                        dir: '%kernel.project_dir%/src/Checkout/Infrastructure/Persistence/Resources/Doctrine/Checkout/'
+                        prefix: Checkout\Domain\Model\Checkout
+                        is_bundle: false
+                    Ipn:
+                        type: xml
+                        dir: '%kernel.project_dir%/vendor/connector/connector-core/Infrastructure/Persistence/Resources/Doctrine/Ipn'
+                        prefix: ConnectorCore\Domain\Model\Ipn
+                        is_bundle: false
+                    RefundTransaction:
+                        type: xml
+                        dir: '%kernel.project_dir%/src/Checkout/Infrastructure/Persistence/Resources/Doctrine/Refund/'
+                        prefix: Checkout\Domain\Model\Refund
+                        is_bundle: false

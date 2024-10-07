@@ -1,0 +1,144 @@
+parameters:
+    TRANSACTION_ISOLATION_LEVEL: 3
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    PaymentOp\Core\Infrastructure\Services\Validator\ValidatorService:
+        lazy: true
+
+    PaymentOp\Core\Infrastructure\Normalizer\Http\HttpResponseNormalizer:
+        lazy: true
+
+    PaymentOp\Core\Infrastructure\DtoFactory\Http\ResponseErrorFactory:
+        lazy: true
+
+    PaymentOp\Core\Infrastructure\Factory\Http\HttpResponseFactory:
+        lazy: true
+        arguments:
+            - '@PaymentOp\Core\Infrastructure\Normalizer\Http\HttpResponseNormalizer'
+            - '@PaymentOp\Core\Infrastructure\DtoFactory\Http\ResponseErrorFactory'
+
+    PaymentOp\Core\Infrastructure\EventListener\JsonRequestTransformer:
+        arguments:
+            - '@monolog.logger'
+            - '%env(bool:APP_DEBUG)%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 100 }
+
+    PaymentOp\Core\Infrastructure\EventListener\LogExceptionListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, priority: 128 }
+
+    ConnectorCore\Infrastructure\EventListener\ExceptionListener:
+        arguments:
+            - '@PaymentOp\Core\Infrastructure\Factory\Http\HttpResponseFactory'
+            - '@PaymentOp\Core\Infrastructure\DtoFactory\Http\ResponseErrorFactory'
+            - '%env(bool:APP_DEBUG)%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, priority: 0 }
+
+    PaymentOp\Core\Infrastructure\Persistence\Platforms\PgSqlPlatform:
+        lazy: true
+
+    PaymentOp\Core\Application\Factory\Identifier\IntIdentifierFactory:
+        lazy: true
+
+    PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory:
+        lazy: true
+
+    PaymentOp\Core\Application\Factory\Identifier\IntRelationIdentifierFactory:
+        lazy: true
+
+    PaymentOp\Core\Application\Factory\Identifier\StringRelationIdentifierFactory:
+        lazy: true
+
+    Psr\Log\LoggerInterface: '@monolog.logger'
+
+    PaymentOp\Core\Application\Factory\Identifier\IdentifierFactory:
+        lazy: true
+
+    uuid7.generator:
+        class: Ramsey\Uuid\Doctrine\UuidV7Generator
+
+    Symfony\Component\Serializer\Normalizer\ObjectNormalizer:
+        lazy: true
+
+    Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer:
+        lazy: true
+
+    app_events.serializer:
+        class: Symfony\Component\Serializer\Serializer
+        arguments:
+            - [ '@Symfony\Component\Serializer\Normalizer\ObjectNormalizer', '@Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer' ]
+
+    ConnectorCore\Domain\EventDispatcher\EventDispatcher:
+        lazy: true
+        arguments:
+            - '@event_dispatcher'
+
+    ConnectorCore\Application\EventDispatcher\EventDispatcher:
+        lazy: true
+        arguments:
+            - '@event_dispatcher'
+
+    PaymentOp\Core\Infrastructure\Repository\Instrument\TransactionOperation:
+        lazy: true
+        arguments:
+            $isolationLevel: '%TRANSACTION_ISOLATION_LEVEL%'
+
+    PaymentOp\Core\Application\Factory\Money\MoneyFactory:
+        lazy: true
+
+    ConnectorCore\Infrastructure\EventSubscriber\EngineRequestSignatureSubscriber:
+        lazy: true
+        arguments:
+            - '%env(ENGINE_SECRET_KEY)%'
+            - '@ConnectorCore\Infrastructure\Services\SignatureService'
+        tags: [ 'kernel.event_subscriber' ]
+
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessContextStorage: ~
+
+    ConnectorCore\Infrastructure\DtoFactory\Logger\ProcessAware\ProcessContextFactory: ~
+
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\Strategy\RetrieveFromArrayByPathStrategy:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\DtoFactory\Logger\ProcessAware\ProcessContextFactory'
+
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\Strategy\RetrieveFromRequestBodyStrategy:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\Strategy\RetrieveFromArrayByPathStrategy'
+
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessContextRetriever:
+        lazy: true
+        # Can be configured via tagged_iterator.
+        arguments:
+            - ['@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\Strategy\RetrieveFromArrayByPathStrategy',
+                '@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\Strategy\RetrieveFromRequestBodyStrategy']
+
+    # Handle according attribute and store process data from request.
+    ConnectorCore\Infrastructure\Services\Attributes\Logger\ProcessAwareRequestLoggerListener:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessContextRetriever'
+            - '@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessContextStorage'
+        tags:
+            - { name: kernel.event_listener, event: kernel.controller, method: onKernelController }
+
+    # Monolog processor which process log record with process aware data
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessAwareProcessor:
+        arguments:
+            - '@ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessContextStorage'
+        tags:
+            - { name: monolog.processor }
+
+    ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessAwareFormatter:
+        lazy: true
+        arguments:
+            - [ 'API_SECRET_KEY', 'API_LOGIN', 'API_TRANS_KEY', 'X-Login',
+                'X-Trans-Key', 'client_secret' ]

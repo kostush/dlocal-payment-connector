@@ -1,0 +1,10 @@
+doctrine:
+    dbal:
+        connections:
+            default:
+                host: '%env(TEST_DATABASE_HOST)%'
+                port: '%env(TEST_DATABASE_PORT)%'
+                dbname: '%env(TEST_DATABASE_NAME)%'
+                user: '%env(TEST_DATABASE_USER)%'
+                password: '%env(TEST_DATABASE_PASSWORD)%'
+

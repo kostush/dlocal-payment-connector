@@ -1,16 +1,18 @@
 up:
-	./run-docker.sh
-ps:
-	docker-compose ps
-rm:
-	docker-compose rm
-logs:
-	docker-compose logs -f
+	cd ../../docker_paydo/dlocal/dev && make up
 kill:
-	docker-compose kill
+	cd ../../docker_paydo/dlocal/dev && make kill
 exec:
-	./exec-php.sh
-exec-php:
-	./exec-php.sh
-exec-nginx:
-	docker-compose exec dlocal.nginx sh
+	cd ../../docker_paydo/dlocal/dev && make exec
+cs-fixer:
+	./vendor/bin/php-cs-fixer --config=./.php-cs-fixer.dist.php fix --dry-run --diff
+cs-fixer-fix:
+	./vendor/bin/php-cs-fixer --config=./.php-cs-fixer.dist.php fix
+phpstan:
+	./vendor/bin/phpstan analyse ./src -l 5 -c ./vendor/payment-op/coding-standards/rules/phpstan/phpstan.neon
+psalm: # [inside]
+	./vendor/bin/psalm
+cs:
+	make cs-fixer && make phpstan && make psalm
+cs_fix:
+	make cs-fixer-fix

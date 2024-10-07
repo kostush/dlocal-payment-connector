@@ -1,0 +1,7 @@
+framework:
+    validation:
+        email_validation_mode: html5
+        mapping:
+            paths:
+                - '%kernel.project_dir%/src/Checkout/Infrastructure/Resources/validator'
+                - '%kernel.project_dir%/vendor/connector/connector-core/Infrastructure/Resources/validator'

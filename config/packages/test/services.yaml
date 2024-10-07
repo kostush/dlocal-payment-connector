@@ -1,0 +1,80 @@
+services:
+
+    Tests\Util\EngineClientStub: ~
+
+    Common\Infrastructure\Services\EngineClient: '@Tests\Util\EngineClientStub'
+
+    Common\Infrastructure\Factory\ProviderClientFactory:
+        public: true
+        lazy: true
+        arguments:
+            - '@guzzle_client.provider'
+            - '@Psr\Log\LoggerInterface'
+            - '%env(NOTIFICATION_URL)%'
+            - '%env(NOTIFICATION_REFUND_URL)%'
+            - '@Checkout\Application\Services\ApiClient\PaymentMethodConverter'
+
+    CheckoutServiceAlias:
+        alias: 'Checkout\Application\Services\Checkout\CheckoutService'
+        public: true
+
+    CheckoutCommandFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\Checkout\CheckoutCommandFactory'
+        public: true
+
+    PollingServiceAlias:
+        alias: 'Checkout\Application\Services\Polling\PollingService'
+        public: true
+
+    PollingCommandFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\Polling\PollingCommandFactory'
+        public: true
+
+    UpdateCheckoutTransactionServiceAlias:
+        alias: 'Checkout\Application\Services\Checkout\UpdateCheckoutTransactionService'
+        public: true
+
+    UpdateCheckoutTransactionCommandFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\Checkout\UpdateCheckoutTransactionCommandFactory'
+        public: true
+
+    CreateRefundCommandFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\Refund\CreateRefundCommandFactory'
+        public: true
+
+    RefundServiceAlias:
+        alias:  'Checkout\Application\Services\Refund\RefundService'
+        public: true
+
+    RefundIpnCommandFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\Refund\RefundIpnCommandFactory'
+        public: true
+
+    UpdateRefundTransactionServiceAlias:
+        alias: 'Checkout\Application\Services\Refund\UpdateRefundTransactionService'
+        public: true
+
+    Checkout\Application\EventListener\Refund\RefundTransactionStatusChangedToFinishEventListener:
+        public: true
+        arguments:
+            - '@Checkout\Infrastructure\Repository\Refund\ORMRefundTransactionRepository'
+            - '@ConnectorCore\Application\DtoFactory\Ipn\CreateIpnCommandFactory'
+            - '@ConnectorCore\Application\Services\Ipn\IpnCommandService'
+            - '@PaymentOp\Core\Application\Factory\Identifier\StringIdentifierFactory'
+            - '@ConnectorCore\Infrastructure\Repository\Ipn\IpnRepository'
+            - '@Psr\Log\LoggerInterface'
+            - '%env(ENGINE_BASE_URI)%'
+            - '%env(PRODUCT_NAME)%'
+        tags:
+            - { name: kernel.event_listener, event: domain.refund-transaction.status-changed.event, method:
+              'onRefundTransactionStatusChanged' }
+
+    TransactionStatusQueryFactoryAlias:
+        alias: 'Checkout\Application\DtoFactory\TransactionStatus\TransactionStatusQueryFactory'
+        public: true
+
+    TransactionStatusServiceAlias:
+        alias:  'Checkout\Application\Services\TransactionStatus\TransactionStatusService'
+        public: true
+
+

@@ -1,0 +1,43 @@
+services:
+    guzzle_client.provider:
+      class: GuzzleHttp\Client
+      lazy: true
+      arguments:
+        - base_uri: '%env(API_BASE_URI)%'
+
+    guzzle_client.engine:
+      class: GuzzleHttp\Client
+      lazy: true
+      arguments:
+        - base_uri: '%env(ENGINE_BASE_URI)%'
+
+    Common\Infrastructure\Controller\:
+      resource: '%kernel.project_dir%/src/Common/Infrastructure/Controller'
+      public: true
+      autowire: true
+      autoconfigure: true
+      tags: [ 'controller.service_arguments' ]
+
+    Common\Infrastructure\Factory\ProviderClientFactory:
+      lazy: true
+      arguments:
+        - '@guzzle_client.provider'
+        - '@Psr\Log\LoggerInterface'
+        - '%env(NOTIFICATION_URL)%'
+        - '%env(NOTIFICATION_REFUND_URL)%'
+        - '@Checkout\Application\Services\ApiClient\PaymentMethodConverter'
+
+    Common\Application\DtoFactory\ApiClient\CredentialsFactory:
+      lazy: true
+
+    Common\Application\DtoFactory\ApiClient\MerchantFactory:
+      lazy: true
+
+    Common\Infrastructure\Services\EngineClient:
+      lazy: true
+      arguments:
+        - '@guzzle_client.engine'
+        - '@Psr\Log\LoggerInterface'
+
+    Common\Infrastructure\Services\ProviderSignatureVerifier:
+      lazy: true

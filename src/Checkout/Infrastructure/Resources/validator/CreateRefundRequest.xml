@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<constraint-mapping xmlns="http://symfony.com/schema/dic/constraint-mapping"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://symfony.com/schema/dic/constraint-mapping
+                    https://symfony.com/schema/dic/constraint-mapping/constraint-mapping-2.8.xsd">
+
+    <class name="Checkout\Infrastructure\Dto\Refund\CreateRefundRequest">
+        <property name="srcTxid">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">string</option>
+            </constraint>
+        </property>
+        <property name="invoiceId">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">string</option>
+            </constraint>
+        </property>
+        <property name="refundId">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">string</option>
+            </constraint>
+        </property>
+        <property name="amount">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">numeric</option>
+            </constraint>
+        </property>
+        <property name="currency">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">string</option>
+            </constraint>
+        </property>
+        <property name="shopConfig">
+            <constraint name="NotBlank"/>
+            <constraint name="Type">
+                <option name="type">array</option>
+            </constraint>
+        </property>
+    </class>
+</constraint-mapping>
