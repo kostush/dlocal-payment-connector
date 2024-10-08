@@ -186,7 +186,7 @@ class UpdateCheckoutTransactionService implements UpdateCheckoutTransactionServi
         $pid = $data['pid'] ?? throw $this->getInvalidArgumentException([], 'pid');
         $order = $data['order'] ?? throw $this->getInvalidArgumentException([], 'order');
         $amount = $order['amount'] ?? throw $this->getInvalidArgumentException([], 'amount');
-        $status = $data['status'] ?? throw $this->getInvalidArgumentException([], 'status');
+        $status = 'new';
         $currency = $order['currency'] ?? throw $this->getInvalidArgumentException([], 'currency');
         $dataToSave = [
             'txid' => $txid,
