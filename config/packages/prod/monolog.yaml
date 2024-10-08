@@ -5,6 +5,6 @@ monolog:
         main:
             type: stream
             path:  "php://stdout"
-            level: info
+            level: warning
             formatter: 'ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessAwareFormatter'
             channels: ['!deprecation']
