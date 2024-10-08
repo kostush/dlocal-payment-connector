@@ -1,0 +1,18 @@
+services:
+    ConnectorCore\Infrastructure\Repository\RequestLogRepository:
+        lazy: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+
+    ConnectorCore\Infrastructure\Services\RequestLogService:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\Repository\RequestLogRepository'
+            - '@Psr\Log\LoggerInterface'
+
+    ConnectorCore\Infrastructure\Services\Attributes\RequestLogListener:
+        lazy: true
+        arguments:
+            - '@ConnectorCore\Infrastructure\Services\RequestLogService'
+        tags:
+            - { name: kernel.event_listener, event: kernel.controller, method: onKernelController, priority: 128 }

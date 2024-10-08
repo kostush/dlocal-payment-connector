@@ -11,7 +11,7 @@ cs-fixer-fix:
 phpstan:
 	./vendor/bin/phpstan analyse ./src -l 5 -c ./vendor/payment-op/coding-standards/rules/phpstan/phpstan.neon
 psalm: # [inside]
-	./vendor/bin/psalm
+	 - ./vendor/bin/psalm --show-info=true ./src
 cs:
 	make cs-fixer && make phpstan && make psalm
 cs_fix:

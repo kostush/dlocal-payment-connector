@@ -16,5 +16,6 @@ class CommonExtension extends Extension
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yaml');
         $loader->load('healthServices.yaml');
+        $loader->load('requestLog.yaml');
     }
 }

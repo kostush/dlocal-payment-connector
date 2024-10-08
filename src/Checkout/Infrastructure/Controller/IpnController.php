@@ -8,16 +8,21 @@ use Checkout\Application\DtoFactory\Checkout\UpdateCheckoutTransactionCommandFac
 use Checkout\Application\Exception\NotFinalProviderStatusException;
 use Checkout\Application\Services\Checkout\UpdateCheckoutTransactionService;
 use Checkout\Infrastructure\DtoFactory\Ipn\IpnRequestFactory;
-use ConnectorCore\Infrastructure\Services\Attributes\Logger\ProcessAwareLogger;
+use ConnectorCore\Infrastructure\Services\Attributes\{
+    Logger\ProcessAwareLogger,
+    RequestLog
+};
 use PaymentOp\Core\Infrastructure\Factory\Http\HttpResponseFactory;
 use PaymentOp\Core\Infrastructure\Services\Validator\ValidatorService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{
     Request,
-    Response,};
+    Response,
+};
 use Symfony\Component\Routing\Annotation\Route;
 
+#[RequestLog]
 class IpnController extends AbstractController
 {
     #[ProcessAwareLogger(identifierPath: 'merchantTransactionId', processDefinition: 'IPN')]

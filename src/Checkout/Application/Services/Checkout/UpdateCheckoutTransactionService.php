@@ -159,8 +159,10 @@ class UpdateCheckoutTransactionService implements UpdateCheckoutTransactionServi
             : TransactionStatusBag::ENGINE_STATUS_PENDING;
 
         if ($engineStatus === TransactionStatusBag::ENGINE_STATUS_SUCCESS) {
+            /** @psalm-suppress PossiblyNullReference */
             $checkoutTransaction->toSuccess();
         } elseif ($engineStatus === TransactionStatusBag::ENGINE_STATUS_FAIL) {
+            /** @psalm-suppress PossiblyNullReference */
             $checkoutTransaction->toFail();
         } else {
             throw new NotFinalProviderStatusException(sprintf(
@@ -177,7 +179,7 @@ class UpdateCheckoutTransactionService implements UpdateCheckoutTransactionServi
         );
     }
 
-    private function createTransactionIfMissingDueToConnectorDeploy($engineResponse): void
+    private function createTransactionIfMissingDueToConnectorDeploy(array $engineResponse): void
     {
         $data = $engineResponse['data'] ?? throw $this->getInvalidArgumentException([], 'data');
         $txid = $data['identifier'] ?? throw $this->getInvalidArgumentException([], 'identifier');
