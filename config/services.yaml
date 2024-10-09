@@ -140,5 +140,5 @@ services:
     ConnectorCore\Infrastructure\Services\Logger\ProcessAware\ProcessAwareFormatter:
         lazy: true
         arguments:
-            - [ 'API_SECRET_KEY', 'API_LOGIN', 'API_TRANS_KEY', 'X-Login',
+            - [ 'API_SECRET_KEY', 'API_TRANS_KEY', 'X-Login',
                 'X-Trans-Key', 'client_secret' ]

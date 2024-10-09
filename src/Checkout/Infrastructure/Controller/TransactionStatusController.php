@@ -38,7 +38,7 @@ class TransactionStatusController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('Request', $requestContext);
+        $logger->info('TRANSACTION_STATUS. GENERAL', $requestContext);
 
         $requestDto = $transactionStatusRequestFactory->create($request->request->all());
         $validatorService->validateWithThrowsException($requestDto);
@@ -51,10 +51,9 @@ class TransactionStatusController extends AbstractController
                 ],
             ),
         );
-        $logger->info('Response. ', $normalizer->normalize($response));
+        $normalizedResponse = $normalizer->normalize($response);
+        $logger->info('TRANSACTION_STATUS. RESPONSE. ', $normalizedResponse);
 
-        return $httpResponseFactory->successfulResponse(
-            $normalizer->normalize($response),
-        );
+        return $httpResponseFactory->successfulResponse($normalizedResponse);
     }
 }

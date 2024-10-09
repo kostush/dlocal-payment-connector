@@ -42,7 +42,7 @@ class RefundIpnController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('Request ', $requestContext);
+        $logger->info('REFUND_IPN. GENERAL ', $requestContext);
 
         $requestDto = $refundIpnRequestFactory->create($request->request->all());
         $validatorService->validateWithThrowsException($requestDto);
@@ -58,7 +58,7 @@ class RefundIpnController extends AbstractController
                 ),
             );
         } catch (NotFinalProviderStatusException $e) {
-            $logger->info('Response ' . $e->getMessage(), $requestContext);
+            $logger->warning('REFUND_IPN. ' . $e->getMessage(), $requestContext);
         }
 
         return $httpResponseFactory->successfulResponse([]);

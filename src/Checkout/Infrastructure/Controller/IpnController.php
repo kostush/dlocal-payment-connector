@@ -42,7 +42,7 @@ class IpnController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('IPN. Request ', $requestContext);
+        $logger->info('IPN. GENERAL ', $requestContext);
 
         $requestDto = $ipnRequestFactory->create($request->request->all());
         $validatorService->validateWithThrowsException($requestDto);
@@ -57,7 +57,7 @@ class IpnController extends AbstractController
                 ),
             );
         } catch (NotFinalProviderStatusException $e) {
-            $logger->info($e->getMessage());
+            $logger->warning('IPN. ' . $e->getMessage());
         }
 
         return $httpResponseFactory->successfulResponse([]);

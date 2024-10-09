@@ -40,7 +40,7 @@ class RefundController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('REFUND request', $requestContext);
+        $logger->info('REFUND. GENERAL', $requestContext);
 
         $requestDto = $requestDtoFactory->create($request->request->all());
         $validatorService->validateWithThrowsException($requestDto);
@@ -60,11 +60,10 @@ class RefundController extends AbstractController
                 ),
             );
 
-            $logger->info('REFUND Response. ', [$response->getPid()]);
+            $normalizedResponse =  $refundNormalizer->normalize($response);
+            $logger->info('REFUND. RESPONSE. ', $normalizedResponse);
 
-            return $responseFactory->successfulResponse(
-                $refundNormalizer->normalize($response),
-            );
+            return $responseFactory->successfulResponse($normalizedResponse);
         } catch (RefundTransactionAlreadyExistException $e) {
             $logger->error($e->getMessage(), $requestContext);
 

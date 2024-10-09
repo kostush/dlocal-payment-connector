@@ -73,11 +73,11 @@ class ProviderClient implements ProviderClientInterface
             ];
         }
 
-        $this->logger->info('Provider createInvoice request', $requestData);
+        $this->logger->info('Provider createInvoice. REQUEST', $requestData);
 
         $response = $this->sendRequest('payments', $requestData);
 
-        $this->logger->info('Provider createInvoice response', $response);
+        $this->logger->info('Provider createInvoice. RESPONSE', $response);
 
         return $response;
     }
@@ -118,10 +118,12 @@ class ProviderClient implements ProviderClientInterface
         ];
 
         $logContext = [
+            'path' => $path,
+            'headers' => $headers,
             'payment_request' => $data,
         ];
 
-        $this->logger->info('Provider send request', $logContext);
+        $this->logger->debug('Provider REQUEST ', $logContext);
 
         try {
             $response = $data
@@ -195,8 +197,11 @@ class ProviderClient implements ProviderClientInterface
      */
     public function getInvoice(string $pid): array
     {
+        $this->logger->info('Provider getInvoice. REQUEST', [$pid]);
+
         $response = $this->sendRequest('payments/' . $pid);
-        $this->logger->info('Provider getInvoice response', $response);
+
+        $this->logger->info('Provider getInvoice. RESPONSE', $response);
 
         return $response;
     }
@@ -206,8 +211,11 @@ class ProviderClient implements ProviderClientInterface
      */
     public function getRefund(string $pid): array
     {
+        $this->logger->info('Provider getRefund REQUEST', [$pid]);
+
         $response = $this->sendRequest('refunds/' . $pid);
-        $this->logger->info('Provider getRefund response', $response);
+
+        $this->logger->info('Provider getRefund RESPONSE', $response);
 
         return $response;
     }
@@ -250,9 +258,11 @@ class ProviderClient implements ProviderClientInterface
             $requestData['currency'] = $currency;
         }
 
-        $this->logger->info('Provider createRefund request', $requestData);
+        $this->logger->info('Provider createRefund. REQUEST', $requestData);
+
         $response = $this->sendRequest('refunds', $requestData);
-        $this->logger->info('Provider createRefund response', $response);
+
+        $this->logger->info('Provider createRefund. RESPONSE', $response);
 
         return $response;
     }

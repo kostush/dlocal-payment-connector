@@ -47,7 +47,7 @@ class CheckoutController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('CHECKOUT request', $requestContext);
+        $logger->info('CHECKOUT. GENERAL', $requestContext);
 
         $requestDto = $requestDtoFactory->create($request->request->all());
         $validatorService->validateWithThrowsException($requestDto);
@@ -71,11 +71,11 @@ class CheckoutController extends AbstractController
                 ),
             );
 
-            $logger->info('CHECKOUT. Response', ['content' => $response]);
+            $normalizedResponse = $checkoutNormalizer->normalize($response);
 
-            return $responseFactory->successfulResponse(
-                $checkoutNormalizer->normalize($response),
-            );
+            $logger->info('CHECKOUT. RESPONSE', ['content' => $normalizedResponse]);
+
+            return $responseFactory->successfulResponse($normalizedResponse);
         } catch (CheckoutTransactionAlreadyExistException $e) {
             $logger->error($e->getMessage(), ['content' => $requestContext]);
 
@@ -103,7 +103,7 @@ class CheckoutController extends AbstractController
             'query' => $request->query->all(),
             'method' => $request->getMethod(),
         ];
-        $logger->info('CHECKOUT request', $requestContext);
+        $logger->info('POLLING. GENERAL', $requestContext);
 
         $response = $pollingService->poll(
             $commandFactory->create(
@@ -117,10 +117,10 @@ class CheckoutController extends AbstractController
                 ],
             ),
         );
-        $logger->info('POLLING. Response', ['content' => $response]);
+        $normalizedResponse = $pollingNormalizer->normalize($response);
 
-        return $responseFactory->successfulResponse(
-            $pollingNormalizer->normalize($response),
-        );
+        $logger->info('POLLING. RESPONSE', ['content' => $normalizedResponse]);
+
+        return $responseFactory->successfulResponse($normalizedResponse);
     }
 }
