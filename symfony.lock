@@ -92,6 +92,9 @@
     "payment-op/core": {
         "version": "3.6.0"
     },
+    "payop/health": {
+        "version": "2.0.1"
+    },
     "phpstan/phpstan": {
         "version": "1.12",
         "recipe": {

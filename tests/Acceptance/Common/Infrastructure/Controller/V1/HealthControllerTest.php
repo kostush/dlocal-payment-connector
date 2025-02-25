@@ -17,9 +17,9 @@ class HealthControllerTest extends BaseAcceptanceTestCase
         self::assertJsonStringEqualsJsonString(Json::stringify([
             'data' => [
                 ['name' => 'directoryIsWriteable', 'success' => true],
-                ['name' => 'postgresCheck', 'success' => true],
+                ['name' => 'doctrineCheck', 'success' => true],
             ],
-            'errors' => [],
+            'status' => 1,
         ]), $this->client->getResponse()->getContent());
     }
 }

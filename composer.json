@@ -39,7 +39,7 @@
         "fakerphp/faker": "^1.23",
         "guzzlehttp/guzzle": "^7.8",
         "payment-op/core": "^3.3",
-        "payop/health": "^1.1",
+        "payop/health": "^2.0",
         "ramsey/uuid-doctrine": "^2.0",
         "scienta/doctrine-json-functions": "^4.5",
         "symfony/console": "5.4.*",
