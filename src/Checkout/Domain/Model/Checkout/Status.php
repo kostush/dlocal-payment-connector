@@ -34,4 +34,9 @@ class Status implements ProviderStatusInterface
     {
         return new self($status);
     }
+
+    public function returnWithNewValue(string $value): ProviderStatusInterface
+    {
+        return new self($value);
+    }
 }
