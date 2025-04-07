@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2df3660488e67512d191d279ac9105e2",
+    "content-hash": "53f45846f64a589dd919f6a44e344f88",
     "packages": [
         {
             "name": "ajaxray/php-watermark",
@@ -329,11 +329,11 @@
         },
         {
             "name": "connector/connector-core",
-            "version": "5.2.1",
+            "version": "6.1.2",
             "source": {
                 "type": "git",
                 "url": "https://package_registry-payop-ro:1ecSdeQhDr_PVLAQrSbD@gitlabhq.paymentop.dev/payop/connectors/connector-core.git",
-                "reference": "b044264dec37ef953a2cff586817391c1d046f04"
+                "reference": "8bbf68e8662a9a42054d4d2c9de0ba3807a7d2e2"
             },
             "require": {
                 "ext-json": "*",
@@ -373,7 +373,7 @@
                 "proprietary"
             ],
             "description": "Connector Core",
-            "time": "2024-08-30T09:33:40+00:00"
+            "time": "2025-04-04T09:48:00+00:00"
         },
         {
             "name": "doctrine/annotations",
@@ -12530,5 +12530,5 @@
         "ext-pdo": "*"
     },
     "platform-dev": [],
-    "plugin-api-version": "2.3.0"
+    "plugin-api-version": "2.2.0"
 }
