@@ -34,4 +34,9 @@ class RefundTransactionStatus implements RefundTransactionStatusInterface
     {
         return new self($status);
     }
+
+    public function returnWithNewValue(string $value): StatusInterface
+    {
+        // TODO: Implement returnWithNewValue() method.
+    }
 }
